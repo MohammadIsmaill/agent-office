@@ -1,0 +1,202 @@
+/// Agent Office: the shared rooms behind the game.
+///
+/// Browsers call `/api/sync` about once a second; each person's connector calls `/api/agents`
+/// every few seconds. Everything lives in memory and disappears when a room empties.
+namespace office
+
+const MS: u64 = 1_000_000
+const HERE_MS: u64 = 12_000        // someone is in the office while they sync at least this often
+const LIVE_MS: u64 = 40_000        // agents are shown while the connector reports at least this often
+const FORGET_MS: u64 = 600_000     // an office closes this long after its owner was last seen
+const MAX_ROOMS: u64 = 200
+const MAX_MEMBERS: u64 = 12
+const MAX_AGENTS: u64 = 30
+const MAX_EVENTS: u64 = 24
+
+@derive(std.Json)
+pub struct Agent { id: u64, name: str, task: str, state: str, status: str, update: str, asleep: bool }
+
+@derive(std.Json)
+pub struct AgentsIn { room: str, key: str, agents: Vec<Agent> }
+
+/// `seen` is the last office version the browser drew, so offices are only sent when they change.
+@derive(std.Json)
+pub struct SyncIn { room: str, key: str, name: str, look: u64, at: u64, x: f64, z: f64, say: str, said: u64, bonk: str, since: u64, seen: u64 }
+
+@derive(std.Json)
+pub struct Person { id: u64, name: str, look: u64, at: u64, x: f64, z: f64, say: str, said: u64 }
+
+@derive(std.Json)
+pub struct Office { owner: u64, name: str, live: bool, agents: Vec<Agent> }
+
+@derive(std.Json)
+pub struct Bonk { seq: u64, by: u64, office: u64, target: str }
+
+@derive(std.Json)
+pub struct SyncOut { you: u64, version: u64, seq: u64, people: Vec<Person>, bonks: Vec<Bonk>, offices: Vec<Office> }
+
+pub struct Member { key: str, me: Person, here_ms: u64, live_ms: u64, agents: Vec<Agent> }
+pub struct Room { code: str, version: u64, seq: u64, next_id: u64, members: Vec<Member>, bonks: Vec<Bonk> }
+
+/// Room codes and member keys are random secrets made by the browser: 22 to 64 URL-safe characters.
+pub fn is_secret(s: str) -> bool {
+    if s.len() < 22 || s.len() > 64 { return false }
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        let ok = (b >= 48 && b <= 57) || (b >= 65 && b <= 90) || (b >= 97 && b <= 122) || b == 45 || b == 95
+        if !ok { return false }
+    }
+    true
+}
+
+fn agent_fits(a: Agent) -> bool {
+    a.name.len() <= 40 && a.task.len() <= 480 && a.state.len() <= 12 && a.status.len() <= 120 && a.update.len() <= 800
+}
+
+fn within(at_ms: u64, now_ms: u64, span: u64) -> bool { at_ms != 0 && now_ms < at_ms + span }
+
+/// Drops people and rooms nobody has used for a while.
+pub fn sweep(mut rooms: Vec<Room>, now_ms: u64) {
+    for room in mut rooms {
+        let before = room.members.len()
+        room.members.retain { m => within(m.here_ms, now_ms, FORGET_MS) || within(m.live_ms, now_ms, FORGET_MS) }
+        if room.members.len() != before { room.version += 1 }
+        let quiet = false
+        for m in mut room.members {
+            if m.live_ms != 0 && !within(m.live_ms, now_ms, LIVE_MS) {
+                m.live_ms = 0
+                m.agents.clear()
+                quiet = true
+            }
+        }
+        if quiet { room.version += 1 }
+    }
+    rooms.retain { r => r.members.len() > 0 }
+}
+
+/// Finds the room and member for these secrets, creating them if there is space.
+fn locate(mut rooms: Vec<Room>, code: str, key: str, now_ms: u64) -> Option<(u64, u64)> {
+    let r = rooms.find_index { x => x.code == code } ?? rooms.len()
+    if r == rooms.len() {
+        if r >= MAX_ROOMS { return .None }
+        rooms.push(Room { code: code.clone(), version: 1, seq: 0, next_id: 1, members: [], bonks: [] })
+    }
+    let m = rooms[r].members.find_index { x => x.key == key } ?? rooms[r].members.len()
+    if m == rooms[r].members.len() {
+        if m >= MAX_MEMBERS { return .None }
+        let id = rooms[r].next_id
+        rooms[r].next_id += 1
+        rooms[r].version += 1
+        rooms[r].members.push(Member { key: key.clone(), me: Person { id, name: "New neighbour", look: 0, at: id, x: 0.0, z: 0.0, say: "", said: 0 }, here_ms: now_ms, live_ms: 0, agents: [] })
+    }
+    .Some((r, m))
+}
+
+pub fn sync(mut rooms: Vec<Room>, in: SyncIn, now_ms: u64) -> Option<SyncOut> {
+    let .Some((r, m)) = locate(mut rooms, in.room, in.key, now_ms) else { return .None }
+    let me = rooms[r].members[m].me.id
+    if rooms[r].members[m].me.name != in.name { rooms[r].version += 1 }
+    rooms[r].members[m].here_ms = now_ms
+    rooms[r].members[m].me = Person {
+        id: me, name: in.name.clone(), look: in.look, at: in.at,
+        x: std.num.clamp(in.x, -60.0, 60.0), z: std.num.clamp(in.z, -60.0, 60.0), say: in.say.clone(), said: in.said,
+    }
+    if in.bonk.len() > 0 {
+        rooms[r].seq += 1
+        let seq = rooms[r].seq
+        rooms[r].bonks.push(Bonk { seq, by: me, office: in.at, target: in.bonk.clone() })
+        if rooms[r].bonks.len() > MAX_EVENTS { rooms[r].bonks.retain { b => b.seq + MAX_EVENTS > seq } }
+    }
+    let out = SyncOut { you: me, version: rooms[r].version, seq: rooms[r].seq, people: [], bonks: [], offices: [] }
+    for x in rooms[r].members {
+        if within(x.here_ms, now_ms, HERE_MS) { out.people.push(x.me.clone()) }
+        if in.seen != rooms[r].version { out.offices.push(Office { owner: x.me.id, name: x.me.name.clone(), live: x.live_ms != 0, agents: x.agents.clone() }) }
+    }
+    for b in rooms[r].bonks { if b.seq > in.since && b.by != me { out.bonks.push(b.clone()) } }
+    .Some(out)
+}
+
+pub fn report(mut rooms: Vec<Room>, move in: AgentsIn, now_ms: u64) -> bool {
+    let .Some((r, m)) = locate(mut rooms, in.room, in.key, now_ms) else { return false }
+    rooms[r].members[m].live_ms = now_ms
+    rooms[r].members[m].agents = move in.agents
+    rooms[r].version += 1
+    true
+}
+
+// ---------- http ----------
+
+fn guarded(move res: http.Response) -> http.Response {
+    (move res)
+        .with_header("Cache-Control", "no-store")
+        .with_header("X-Content-Type-Options", "nosniff")
+        .with_header("X-Frame-Options", "DENY")
+        .with_header("Referrer-Policy", "no-referrer")
+        .with_header("Strict-Transport-Security", "max-age=31536000")
+        .with_header("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+}
+
+fn bad() -> http.Response { http.Response.text(400, "Bad request") }
+
+layer Site(page: Vec<u8>, connector: str, origin: str, site: str): http.App needs { std.sys.Clock } {
+    let rooms: std.sync.Shared<std.sync.Mutex<Vec<Room>>> = std.sync.Shared.new_mutex<Vec<Room>>([])
+
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        b.add(.Get, "/", 0)?
+        b.add(.Get, "/health", 1)?
+        b.add(.Get, "/office-connect.mjs", 2)?
+        b.add(.Post, "/api/sync", 3)?
+        b.add(.Post, "/api/agents", 4)?
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        if http.unmatched_response(req) is .Some(answer) { return guarded(answer) }
+        // behind the web host, plain http is sent to the https address (`origin` is empty when run locally)
+        if origin.len() > 0 && (req.header("x-forwarded-proto") ?? "https") == "http" {
+            return guarded(http.Response.text(301, "Moved").with_header("Location", "$origin/"))
+        }
+        // with the page hosted elsewhere, this address only answers the api
+        if site.len() > 0 && req.route_id == 0 { return guarded(http.Response.text(302, "Moved").with_header("Location", "$site/")) }
+        let now_ms = std.sys.Clock.now() / MS + 1
+        let res = guarded(match req.route_id {
+            0 => http.Response.bytes(200, page.clone()).with_content_type("text/html; charset=utf-8").with_header("Content-Encoding", "gzip")
+            1 => http.Response.text(200, "ok")
+            2 => http.Response.text(200, connector.clone()).with_content_type("text/javascript; charset=utf-8")
+            3 => {
+                let in = std.json.decode_bytes<SyncIn>(req.body_bytes()) catch { _ => return guarded(bad()) }
+                if !is_secret(in.room) || !is_secret(in.key) || in.name.len() == 0 || in.name.len() > 60 || in.say.len() > 300 || in.bonk.len() > 24 { return guarded(bad()) }
+                let out = std.sync.Shared.with_mutex(rooms, { mut rs =>
+                    sweep(mut rs, now_ms)
+                    sync(mut rs, in, now_ms)
+                })
+                if out is .Some(o) { http.Response.json(200, o) } else { http.Response.text(503, "This office building is full") }
+            }
+            _ => {
+                let in = std.json.decode_bytes<AgentsIn>(req.body_bytes()) catch { _ => return guarded(bad()) }
+                if !is_secret(in.room) || !is_secret(in.key) || in.agents.len() > MAX_AGENTS { return guarded(bad()) }
+                for a in in.agents { if !agent_fits(a) { return guarded(bad()) } }
+                let ok = std.sync.Shared.with_mutex(rooms, { mut rs =>
+                    sweep(mut rs, now_ms)
+                    report(mut rs, in.clone(), now_ms)
+                })
+                if ok { http.Response.text(200, "ok") } else { http.Response.text(503, "This office building is full") }
+            }
+        })
+        if site.len() > 0 { (move res).with_header("Access-Control-Allow-Origin", site) } else { res }
+    }
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
+    provide { std.sys.Host } {
+        let port = std.num.parse_u16(std.sys.Env.var("PORT") ?? "4830") ?? 4830
+        let page = std.sys.Fs.read(std.sys.Env.var("OFFICE_PAGE") ?? "public/index.html.gz")?
+        let connector = std.sys.Fs.read_text(std.sys.Env.var("OFFICE_CONNECTOR") ?? "public/office-connect.mjs")?
+        let addr = if (std.sys.Env.var("OFFICE_PUBLIC") ?? "") == "1" { http.ANY_ADDR } else { http.LOOPBACK }
+        let origin = std.sys.Env.var("OFFICE_ORIGIN") ?? ""
+        let site = std.sys.Env.var("OFFICE_SITE") ?? ""
+        provide { Site(page, connector, origin, site) } {
+            std.sys.Stdio.eprintln("Agent Office on port $port")
+            http.serve_with(port, http.ServeOptions { addr, config: http.Config { max_body: 131072 } }, { _ => .Continue })?
+        }
+    }
+}

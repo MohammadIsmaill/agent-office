@@ -1,0 +1,17 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t agent-office . # also runs the server's own tests
+      - run: |
+          docker run -d -e PORT=4830 -p 4830:4830 agent-office
+          sleep 2
+          curl -fsS localhost:4830/health
+          curl -fsS --compressed localhost:4830/ | grep -q '<title>'
+          curl -fsS localhost:4830/office-connect.mjs | node --check --input-type=module -

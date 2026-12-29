@@ -1,0 +1,9 @@
+node_modules/
+dist/
+office/public/
+test/out/
+/agent-office
+.vercel
+.env*
+.DS_Store
+.blood/

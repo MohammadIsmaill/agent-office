@@ -1,0 +1,6 @@
+Package {
+    name: "office"
+    version: "0.1.0"
+    entry: "office.main"
+    deps: [Dep { name: "http", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }]
+}

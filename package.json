@@ -1,0 +1,13 @@
+{
+  "name": "agent-office",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "local": "node build.mjs && node local/server.mjs run"
+  },
+  "devDependencies": { "playwright-core": "1.63.0" }
+}

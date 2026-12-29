@@ -1,0 +1,60 @@
+namespace office
+
+const CODE: str = "roomroomroomroomroom12"
+const ANA: str = "ana-ana-ana-ana-ana-01"
+const BEN: str = "ben-ben-ben-ben-ben-02"
+
+fn hello(key: str, name: str) -> SyncIn {
+    SyncIn { room: CODE.clone(), key: key.clone(), name: name.clone(), look: 1, at: 0, x: 0.0, z: 0.0, say: "", said: 0, bonk: "", since: 0, seen: 0 }
+}
+fn worker(id: u64) -> Agent { Agent { id, name: "Codex 7", task: "Busy", state: "working", status: "", update: "", asleep: false } }
+
+test "secrets are long and url-safe" {
+    assert is_secret(CODE)
+    assert !is_secret("short")
+    assert !is_secret("roomroomroomroomroom1/")
+}
+
+test "two people share a room and each has an office" {
+    let rooms: Vec<Room> = []
+    let .Some(a) = sync(mut rooms, hello(ANA, "Ana"), 1000) else { assert false; return }
+    let .Some(b) = sync(mut rooms, hello(BEN, "Ben"), 1100) else { assert false; return }
+    assert a.you != b.you
+    assert b.people.len() == 2
+    assert b.offices.len() == 2
+}
+
+test "offices are only sent when something changed" {
+    let rooms: Vec<Room> = []
+    let .Some(a) = sync(mut rooms, hello(ANA, "Ana"), 1000) else { assert false; return }
+    let .Some(again) = sync(mut rooms, SyncIn { seen: a.version, ..hello(ANA, "Ana") }, 1900) else { assert false; return }
+    assert again.offices.len() == 0
+}
+
+test "a bonk reaches the others once and not the sender" {
+    let rooms: Vec<Room> = []
+    sync(mut rooms, hello(BEN, "Ben"), 1000)
+    let .Some(a) = sync(mut rooms, SyncIn { bonk: "7", ..hello(ANA, "Ana") }, 1000) else { assert false; return }
+    assert a.bonks.len() == 0
+    let .Some(b) = sync(mut rooms, hello(BEN, "Ben"), 1100) else { assert false; return }
+    assert b.bonks.len() == 1
+    let .Some(c) = sync(mut rooms, SyncIn { since: b.seq, ..hello(BEN, "Ben") }, 1200) else { assert false; return }
+    assert c.bonks.len() == 0
+}
+
+test "agents leave when the connector stops, and empty rooms close" {
+    let rooms: Vec<Room> = []
+    assert report(mut rooms, AgentsIn { room: CODE.clone(), key: ANA.clone(), agents: [worker(7)] }, 1000)
+    sweep(mut rooms, 20000)
+    assert rooms[0].members[0].agents.len() == 1
+    sweep(mut rooms, 50000)
+    assert rooms[0].members[0].agents.len() == 0
+    sweep(mut rooms, 700000)
+    assert rooms.len() == 0
+}
+
+test "a room holds twelve people" {
+    let rooms: Vec<Room> = []
+    for i in 10..22u64 { assert sync(mut rooms, hello("member-member-member-$i", "M"), 1000) is .Some(_) }
+    assert sync(mut rooms, hello(ANA, "Ana"), 1000) is .None
+}

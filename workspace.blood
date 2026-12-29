@@ -1,0 +1,4 @@
+Workspace {
+    members: ["office", "pkg/http", "pkg/html", "pkg/schedule", "pkg/tls", "pkg/tls/io"]
+    toolchain: "0.0.26"
+}

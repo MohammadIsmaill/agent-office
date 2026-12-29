@@ -31,6 +31,17 @@
   .tag.compact span { display:none; }
   .tag.on { border-color:var(--ink); z-index:3; }
   .tag.off { opacity:0; pointer-events:none; }
+  .tag[data-ask] { background:#ffd34d; border-color:#ffd34d; z-index:3; }
+  .tag[data-ask] span { color:var(--ink); }
+  .tag[data-ask] b::before { content:"!"; width:auto; height:auto; border:0; background:none; font-weight:800; margin-right:5px; vertical-align:0; }
+  #waiting { min-height:36px; padding:0 13px; border:0; border-radius:99px; background:#ffd34d; font-weight:700; white-space:nowrap; }
+  #emotes { position:fixed; z-index:9; left:50%; transform:translateX(-50%); bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px); display:flex; gap:6px; }
+  #emotes button { width:44px; height:40px; border:1px solid var(--line); border-radius:12px; background:var(--paper); font-size:19px; line-height:1; }
+  #emotes button:hover { border-color:var(--ink); }
+  #ask { margin-top:10px; } #ask input { margin-bottom:9px; }
+  #ask .choices { display:flex; gap:8px; } #ask .choices button { flex:1; min-height:46px; border-radius:11px; font-weight:700; font-size:15px; }
+  #yes { border:0; background:#2f8450; color:#fff; } #no { border:1px solid var(--line); background:var(--paper); }
+  #votes { margin-top:8px; font-size:13px; color:var(--soft); }
   #bubble { position:absolute; left:0; top:0; z-index:5; max-width:230px; padding:8px 13px; border-radius:14px; pointer-events:none;
     background:var(--ink); color:#fff; font-size:15px; font-weight:600; text-align:center; width:max-content; }
 
@@ -42,13 +53,13 @@
   #count, #feed:not(.sample):not(:empty) { padding:3px 9px; border-radius:99px; background:var(--room); }
   #feed { font-size:12.5px; color:var(--soft); }
   #feed.sample { padding:3px 9px; border-radius:99px; background:var(--accent); color:var(--ink); font-weight:650; }
-  header .quiet { white-space:nowrap; } #mute { margin-left:auto; } #all:not([hidden]) { margin-left:auto; } #all:not([hidden]) + #mute { margin-left:0; }
+  header .quiet { white-space:nowrap; } #light { margin-left:auto; } #all:not([hidden]) { margin-left:auto; } #all:not([hidden]) + #light { margin-left:0; }
   .quiet { min-height:40px; padding:0 14px; border:1px solid var(--line); border-radius:11px; background:var(--paper); font-weight:600; }
   .quiet:hover { border-color:var(--ink); }
 
   #hint, #panel { position:fixed; left:50%; transform:translateX(-50%); z-index:10; bottom:max(16px,env(safe-area-inset-bottom)); }
   #hint { width:max-content; max-width:calc(100% - 32px); color:var(--soft); font-size:13px; text-align:center; pointer-events:none; }
-  .web #hint { padding:4px 12px; border-radius:12px; background:var(--room); color:var(--ink); bottom:calc(max(14px,env(safe-area-inset-bottom)) + 54px); }
+  .web #hint { padding:4px 12px; border-radius:12px; background:var(--room); color:var(--ink); bottom:calc(max(14px,env(safe-area-inset-bottom)) + 100px); }
   #panel { width:min(460px,calc(100% - 24px)); padding:15px 16px 14px; border-radius:16px; background:var(--paper); border:1px solid var(--line); }
   #panel h1 { font-size:16px; line-height:1.3; font-weight:650; overflow-wrap:anywhere; }
   #who { color:var(--soft); font-size:13px; margin-bottom:2px; }
@@ -71,6 +82,7 @@
   input::placeholder { color:var(--soft); }
   #bar .quiet { min-height:44px; white-space:nowrap; }
   dialog { margin:auto; width:min(420px,calc(100% - 32px)); padding:24px; border:0; border-radius:20px; background:var(--paper); color:var(--ink); }
+  #connect { max-height:calc(100% - 32px); overflow:auto; }
   dialog::backdrop { background:rgba(42,34,51,.42); }
   dialog h1 { font-size:22px; line-height:1.2; margin-bottom:6px; text-wrap:balance; }
   dialog p { color:var(--soft); margin-bottom:14px; }
@@ -81,7 +93,7 @@
   #looks button { flex:1; aspect-ratio:1; max-width:44px; border:3px solid var(--paper); border-radius:50%; box-shadow:0 0 0 1px var(--line); }
   #looks button[aria-pressed=true] { box-shadow:0 0 0 3px var(--ink); }
   pre { padding:12px; border-radius:10px; background:#2b2740; color:#fff3e0; font:12.5px/1.5 ui-monospace,Menlo,monospace; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; -webkit-user-select:text; }
-  @media (max-width:560px) { #all { position:fixed; top:58px; right:12px; } #mute, #all:not([hidden]) + #mute { margin-left:auto; } .plate { font-size:12px; padding:2px 10px; min-height:30px; } #bar .quiet { padding:0 10px; } .tag { max-width:112px; padding:3px 7px; } header { gap:8px; padding-inline:12px; } #count { font-size:13px; padding-inline:7px; } header { gap:4px; } #feed.sample { font-size:12px; } #mute { padding:0 10px; } .extra { display:none; } }
+  @media (max-width:560px) { #all { position:fixed; top:58px; right:12px; } header #mute, header #all:not([hidden]) ~ #mute { margin-left:auto; } #light { position:fixed; top:58px; right:12px; } #all { right:78px !important; } #waiting { position:fixed; top:58px; left:12px; } .plate { font-size:12px; padding:2px 10px; min-height:30px; } #bar .quiet { padding:0 10px; } .tag { max-width:112px; padding:3px 7px; } header { gap:8px; padding-inline:12px; } #count { font-size:13px; padding-inline:7px; } header { gap:4px; } #feed.sample { font-size:12px; } #mute { padding:0 10px; } .extra { display:none; } }
   @media (hover:none) { kbd { display:none; } }
 </style>
 </head>
@@ -90,7 +102,9 @@
 <header>
   <div id="count" role="status">Opening the office…</div>
   <div id="feed"></div>
+  <button id="waiting" hidden></button>
   <button id="all" class="quiet" hidden>Whole map</button>
+  <button id="light" class="quiet">Night</button>
   <button id="mute" class="quiet" aria-pressed="false">Sound on</button>
 </header>
 <div id="bar" hidden>
@@ -98,6 +112,7 @@
   <button id="agents" class="quiet">My agents</button>
   <button id="invite" class="quiet">Invite</button>
 </div>
+<div id="emotes" role="group" aria-label="Gestures" hidden><button data-emote="wave" aria-label="Wave" title="Wave (1)">👋</button><button data-emote="dance" aria-label="Dance" title="Dance (2)">🕺</button><button data-emote="cheer" aria-label="Cheer" title="Cheer (3)">🎉</button></div>
 <dialog id="join" aria-labelledby="joinTitle"><form method="dialog">
   <h1 id="joinTitle">Open your office</h1><p id="joinText"></p>
   <label for="name">Your name</label><input id="name" maxlength="24" autocomplete="nickname" required>
@@ -108,12 +123,17 @@
   <p>Run this on the computer where your agents work. It finds agents in Orchestrator, Claude Code or Codex, and it needs Node.js. Your friends can join without it. Leave it running, and press Ctrl-C to stop.</p>
   <pre id="command"></pre>
   <p style="margin:12px 0 0">Others see each agent’s name and whether it is working. Add <b>--tasks</b> to the end to show task titles or folder names, and <b>--progress</b> to show pull request status. This command is yours, so don’t share it.</p>
-  <button id="copyCommand" class="go">Copy command</button><button id="closeConnect" class="quiet">Close</button></dialog>
+  <button id="copyCommand" class="go">Copy command</button>
+  <h1 style="font-size:17px;margin-top:20px">Let them ask you things</h1>
+  <p>Paste this into your agents’ instructions, for example CLAUDE.md or AGENTS.md. When one asks, you approve or decline here and it gets your answer. Friends only see that it is waiting, unless you add <b>--share-requests</b>.</p>
+  <pre id="teach"></pre>
+  <button id="copyTeach" class="quiet">Copy instructions</button><button id="closeConnect" class="quiet">Close</button></dialog>
 <p id="hint">Click someone to see their work. Drag to look around, scroll or pinch to zoom.</p>
 <section id="panel" aria-label="Selected agent" hidden>
   <p id="who"></p>
   <h1 id="task"></h1>
   <p id="says"></p>
+  <form id="ask" hidden><input id="note" maxlength="280" autocomplete="off"><div class="choices"><button id="yes" type="submit"></button><button id="no" type="button"></button></div><p id="votes"></p></form>
   <div class="row">
     <button id="hit">Bonk<kbd>H</kbd></button>
     <button id="back" class="quiet">Whole office<kbd>Esc</kbd></button>
@@ -194,6 +214,8 @@ const sound = (() => {
       tone('sine', [260, 85], t, 0.7, 0.2);
       tone('sawtooth', [430 * voice, 820 * voice, 380 * voice], t + 0.07, 0.3, 0.24, 1100);
     },
+    cheer() { if (!on()) return; const t = ctx.currentTime; [523, 659, 784, 1047].forEach((n, i) => { tone('triangle', [n, n], t + i * 0.09, 0.22, 0.4); }); for (let i = 0; i < 6; i++) hiss(t + 0.35 + i * 0.05, rnd(2500, 5000), 1.5, 0.05, 0.06); },
+    aww() { if (on()) tone('triangle', [330, 247, 185], ctx.currentTime, 0.2, 0.6); },
     pock(high) { if (on()) tone('sine', [high ? 1250 : 1050, 700], ctx.currentTime, 0.035, 0.05); },
     meow() { if (!on()) return; tone('sawtooth', [560, 880, 480], ctx.currentTime, 0.16, 0.42, 1300); },
     ding(high) {
@@ -216,7 +238,29 @@ stage.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xffe2c4);
 const camera = new THREE.PerspectiveCamera(28, 1, 1, 600);
-scene.add(new THREE.HemisphereLight(0xfff4e6, 0xd9a77c, 1.9));
+const air = new THREE.HemisphereLight(0xfff4e6, 0xd9a77c, 1.9); scene.add(air);
+scene.fog = new THREE.Fog(0xffe2c4, 60, 200);
+// three moods; everything that changes with the light is listed here and eased between them
+const MOODS = {
+  day: { back: 0xbfe3f5, air: [0xfff6ea, 0xc9b184, 1.9], sun: [0xfff0d4, 1.95], walls: 1, lamp: 0 },
+  dusk: { back: 0xf2b796, air: [0xffd9c2, 0xa87a86, 1.55], sun: [0xffa866, 1.75], walls: 0.8, lamp: 0.65 },
+  night: { back: 0x232a52, air: [0xa9b2ea, 0x5a5078, 1.55], sun: [0xb9c5ff, 0.95], walls: 0.4, lamp: 1 },
+};
+const natural = () => { const h = new Date().getHours(); return h >= 7 && h < 16 ? 'day' : h >= 5 && h < 19 ? 'dusk' : 'night'; };
+let chosen = null; try { chosen = localStorage.getItem('office-light'); } catch {}
+const light = { now: '', lamp: 0, walls: 1, paints: [] };
+const mood = () => MOODS[chosen] ? chosen : natural();
+const toward = new THREE.Color();
+function tickLight(k) {
+  const m = MOODS[mood()];
+  if (light.now !== mood()) { light.now = mood(); paintSky(); $('light').textContent = light.now === 'night' ? 'Day' : 'Night'; $('light').setAttribute('aria-label', `Switch to ${light.now === 'night' ? 'day' : 'night'}`); }
+  scene.background.lerp(toward.setHex(m.back), k); scene.fog.color.copy(scene.background);
+  air.color.lerp(toward.setHex(m.air[0]), k); air.groundColor.lerp(toward.setHex(m.air[1]), k); air.intensity = mix(air.intensity, m.air[2], k);
+  sun.color.lerp(toward.setHex(m.sun[0]), k); sun.intensity = mix(sun.intensity, m.sun[1], k);
+  light.lamp = mix(light.lamp, m.lamp, k); light.walls = mix(light.walls, m.walls, k);
+  for (const [paint, glowing] of light.paints) paint.emissiveIntensity = glowing * light.walls;
+  haloMat.opacity = light.lamp * 0.85; poolMat.opacity = light.lamp * 0.5; roomGlowMat.opacity = light.lamp * 0.34;
+}
 const sun = new THREE.DirectionalLight(0xffedcf, 1.9);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03; sun.shadow.radius = 5;
 scene.add(sun, sun.target);
@@ -262,6 +306,12 @@ const letter = (text, bg, fg) => drawn(128, 80, (g, w, h) => {
 const askScreen = new THREE.MeshBasicMaterial({ map: letter('?', '#ff6a3d', '#2a2233') });
 const idleScreen = new THREE.MeshBasicMaterial({ map: drawn(64, 40, (g, w, h) => { const c = g.createLinearGradient(0, 0, w, h); c.addColorStop(0, '#6f7bd8'); c.addColorStop(0.55, '#e889ae'); c.addColorStop(1, '#ffc46b'); g.fillStyle = c; g.fillRect(0, 0, w, h); }) });
 const offScreen = new THREE.MeshBasicMaterial({ color: 0x23272e });
+const radial = (inner, outer) => drawn(128, 128, (g) => { const c = g.createRadialGradient(64, 64, 2, 64, 64, 63); c.addColorStop(0, inner); c.addColorStop(0.45, outer); c.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = c; g.fillRect(0, 0, 128, 128); });
+const additive = { transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false };
+const haloMat = new THREE.SpriteMaterial({ ...additive, map: radial('rgba(255,236,180,.95)', 'rgba(255,190,90,.25)') });
+const poolMat = new THREE.MeshBasicMaterial({ ...additive, map: radial('rgba(255,205,120,.9)', 'rgba(255,180,90,.35)') }), roomGlowMat = new THREE.MeshBasicMaterial({ ...additive, map: radial('rgba(255,205,140,.9)', 'rgba(255,190,110,.6)') });
+const halo = (parent, x, y, z, size) => { const h = new THREE.Sprite(haloMat); h.position.set(x, y, z); h.scale.setScalar(size); h.userData.live = true; parent.add(h); return h; };
+const pool = (parent, x, z, w, d, material = poolMat, y = 0.03) => { const m = add(parent, G.plane, material, x, y, z, w, d, 1, false); m.rotation.x = -Math.PI / 2; m.userData.live = true; m.renderOrder = 1; return m; };
 const zMaterial = new THREE.SpriteMaterial({ map: drawn(64, 64, (g) => { g.fillStyle = '#5a616c'; g.font = `700 52px ${FONT}`; g.textAlign = 'center'; g.fillText('z', 32, 46); }), transparent: true, depthWrite: false });
 
 // ---------------------------------------------------------------- room, desks and lounge
@@ -273,8 +323,8 @@ let room = null;
 const canvasTexture = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 function openOffice(id, name) {
   const board = canvasTexture(320, 180), sign = canvasTexture(640, 128);
-  room = { id, name: null, root: group(scene), cols: 0, rows: 0, w: 0, d: 0, group: null, desks: [], hands: null, spots: [], solid: [], steam: [], bonks: 0, board, sign, boardMat: new THREE.MeshBasicMaterial({ map: board }), signMat: new THREE.MeshBasicMaterial({ map: sign }), born: clockT, side: 0, plate: null };
-  room.cat = makeCat(room.root, id); offices.set(id, room); drawBoard(); drawSign(name);
+  room = { id, name: null, root: group(scene), cols: 0, rows: 0, w: 0, d: 0, group: null, desks: [], hands: null, spots: [], solid: [], steam: [], bonks: 0, approved: 0, board, sign, boardMat: new THREE.MeshBasicMaterial({ map: board }), signMat: new THREE.MeshBasicMaterial({ map: sign }), born: clockT, side: 0, plate: null };
+  room.cat = makeCat(room.root, id); room.vac = makeVac(room.root); offices.set(id, room); drawBoard(); drawSign(name);
   if (WEB && id) { room.plate = document.createElement('button'); room.plate.className = 'plate'; room.plate.append(document.createElement('span'), document.createElement('small')); const o = room; room.plate.onclick = () => { if (moved < 6) visit(o); }; stage.append(room.plate); }
   return room;
 }
@@ -295,8 +345,8 @@ const doorAt = () => V(-room.w / 2 + 0.1, room.d / 2 - 0.72);
 function drawBoard() {
   const g = room.board.image.getContext('2d');
   g.fillStyle = '#fffdf9'; g.fillRect(0, 0, 320, 180);
-  g.fillStyle = '#6a5f70'; g.textAlign = 'center'; g.font = `600 30px ${FONT}`; g.fillText('Bonks today', 160, 48);
-  g.fillStyle = '#e4573d'; g.font = `700 92px ${FONT}`; g.fillText(String(room.bonks), 160, 145);
+  g.fillStyle = '#6a5f70'; g.textAlign = 'center'; g.font = `600 30px ${FONT}`; const columns = WEB ? [['Bonks', room.bonks, '#e4573d', 88], ['Approved', room.approved, '#2f8450', 232]] : [['Bonks today', room.bonks, '#e4573d', 160]];
+  for (const [label, count, color, x] of columns) { g.fillStyle = '#6a5f70'; g.font = `600 ${WEB ? 27 : 30}px ${FONT}`; g.fillText(label, x, 48); g.fillStyle = color; g.font = `700 ${WEB ? 80 : 92}px ${FONT}`; g.fillText(String(count), x, 142); }
   room.board.needsUpdate = true;
 }
 function drawSign(text) {
@@ -318,13 +368,16 @@ const planks = drawn(512, 512, (g) => {
 planks.wrapS = planks.wrapT = THREE.RepeatWrapping;
 const floorMat = new THREE.MeshLambertMaterial({ map: planks });
 // the sky outside follows the real time of day
-const SKIES = [[5, '#26305e', '#4a4f8a'], [7, '#f7a57b', '#ffd9a0'], [16, '#6fbdf0', '#d3f0ff'], [19, '#f08a6b', '#ffc97e'], [25, '#26305e', '#4a4f8a']];
-const sky = drawn(512, 256, (g, w, h) => {
-  const [, top, low] = SKIES.find(([until]) => new Date().getHours() < until), c = g.createLinearGradient(0, 0, 0, h);
+const SKIES = { day: ['#6fbdf0', '#d3f0ff'], dusk: ['#f08a6b', '#ffc97e'], night: ['#1d2550', '#454b88'] };
+const sky = canvasTexture(512, 256);
+function paintSky() {
+  const g = sky.image.getContext('2d'), w = 512, h = 256, [top, low] = SKIES[light.now], c = g.createLinearGradient(0, 0, 0, h);
   c.addColorStop(0, top); c.addColorStop(1, low); g.fillStyle = c; g.fillRect(0, 0, w, h);
-  g.fillStyle = 'rgba(255,255,255,.75)';
+  if (light.now === 'night') { g.fillStyle = '#fff6d8'; for (let i = 0; i < 60; i++) g.fillRect((i * 97) % w, (i * 53) % 170, 2, 2); g.beginPath(); g.arc(330, 70, 20, 0, 7); g.fill(); }
+  g.fillStyle = light.now === 'night' ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.75)';
   for (const [x, y, k] of [[70, 80, 1], [250, 50, 0.7], [400, 100, 1.1]]) for (const [dx, dy, q] of [[0, 0, 24], [26, -10, 28], [54, 2, 22], [26, 8, 24]]) { g.beginPath(); g.ellipse(x + dx * k, y + dy * k, q * k, q * k * 0.62, 0, 0, 7); g.fill(); }
-});
+  sky.needsUpdate = true;
+}
 sky.wrapS = THREE.RepeatWrapping; sky.repeat.set(0.6, 1);
 const skyMat = new THREE.MeshBasicMaterial({ map: sky });
 const cityMat = new THREE.MeshBasicMaterial({ transparent: true, map: drawn(256, 128, (g, w, h) => {
@@ -336,6 +389,7 @@ const posterArt = [0, 1, 2].map((k) => new THREE.MeshBasicMaterial({ map: drawn(
   if (k === 0) { g.beginPath(); g.arc(48, 56, 28, 0, 7); g.fill(); } else if (k === 1) { for (let i = 0; i < 4; i++) g.fillRect(14 + i * 18, 92 - i * 18, 13, 18 + i * 18); } else { g.beginPath(); g.moveTo(12, 100); g.lineTo(48, 30); g.lineTo(84, 100); g.fill(); }
 }) }));
 
+const askSign = new THREE.MeshBasicMaterial({ map: drawn(160, 96, (g, w, h) => { g.fillStyle = '#ffd34d'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a2233'; g.font = `800 40px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Ask', w / 2, h / 2 + 2); }) });
 const CHAIRS = [0xf0694a, 0xf4b63f, 0x4c86cf, 0x9271cf, 0x4fae83];
 function plantAt(g, x, z, size = 1, pot = 0xfffdf9) {
   add(g, G.cyl, mat(pot), x, 0.2 * size, z, 0.21 * size, 0.4 * size, 0.21 * size);
@@ -394,18 +448,24 @@ function bake(root) { const still = []; (function walk(o) { if (o.userData.live)
 const fuse = (g, ...keep) => merge(g, g.children.filter((o) => o.isMesh && !keep.includes(o)));
 const scrap = (root) => root.traverse((o) => { if (o.userData.own) o.geometry.dispose(); });
 
+const THEMES = [ // back wall, left wall, rug, rug middle, sofa, cushions, bar and mat
+  [0x62b8aa, 0x57ac9f, 0xf4b63f, 0xffd98a, 0xe8607a, 0xf27d92, 0x4c86cf], [0x7a9fe0, 0x6d92d6, 0xf0694a, 0xffb59e, 0xf4b63f, 0xffcf6e, 0x2f8450],
+  [0xf0a07c, 0xe6926d, 0x3f8f86, 0x8fd3c6, 0x4c86cf, 0x74a5e2, 0x8461c9], [0xa991dc, 0x9c83d2, 0xf58fa8, 0xffd0da, 0x3fa37a, 0x63c096, 0xe4573d],
+  [0xe9b94f, 0xdfae42, 0x4c86cf, 0xb4d2f3, 0x8461c9, 0xa287dd, 0x2f8f86], [0x86b86b, 0x7aac60, 0xe4573d, 0xffc2a8, 0x35506f, 0x56769b, 0xf0a03c],
+];
 function buildRoom(cols, rows) {
   if (room.group) {
     scrap(room.group); room.root.remove(room.group);
     for (const d of room.desks) { d.code.dispose(); d.codeMaterial.dispose(); }
   }
   Object.assign(room, plan(cols, rows), { group: group(room.root), spots: [], solid: [] });
+  const [wallA, wallB, rugA, rugB, sofaA, sofaB, barA] = THEMES[Math.max(0, room.id - 1) % THEMES.length];
   const { w, d, hall, lane, narrow } = room, g = room.group, L = -w / 2, B = -d / 2, white = mat(0xfffdf9), wood = mat(0xb9743f), dark = mat(0x3a3450);
   add(g, G.box, mat(0xc98a55), 0, -0.13, 0, w, 0.24, d).castShadow = false;
   const floor = add(g, G.plane, floorMat, 0, 0.001, 0, w, d, 1); floor.rotation.x = -Math.PI / 2; floor.castShadow = false; floor.userData.uv = [w / 4, d / 4];
   const wall = (material, x, y, z, wide, high, turn) => { const m = add(g, G.plane, material, x, y, z, wide, high, 1); m.rotation.y = turn; m.castShadow = false; return m; };
-  const paint = (color, glowing) => { const m = mat(color); m.emissive.set(color); m.emissiveIntensity = glowing; m.userData.plain = false; return m; };
-  wall(paint(0x62b8aa, 0.22), 0, WALL / 2, B, w, WALL, 0); wall(paint(0x57ac9f, 0.2), L, WALL / 2, 0, d, WALL, Math.PI / 2);
+  const paint = (color, glowing) => { const m = mats.get(`paint${color}`) ?? mats.set(`paint${color}`, new THREE.MeshLambertMaterial({ color })).get(`paint${color}`); m.emissive.set(color); if (!light.paints.some(([p]) => p === m)) light.paints.push([m, glowing]); m.emissiveIntensity = glowing * light.walls; m.userData.plain = false; return m; };
+  wall(paint(wallA, 0.22), 0, WALL / 2, B, w, WALL, 0); wall(paint(wallB, 0.2), L, WALL / 2, 0, d, WALL, Math.PI / 2);
   wall(paint(0xfff1db, 0.2), 0, 0.42, B + 0.012, w, 0.84, 0); wall(paint(0xf9e6ca, 0.2), L + 0.012, 0.42, 0, d, 0.84, Math.PI / 2);
   add(g, G.box, white, 0, 0.86, B + 0.02, w, 0.05, 0.05, false); add(g, G.box, white, L + 0.02, 0.86, 0, 0.05, 0.05, d, false);
 
@@ -430,9 +490,9 @@ function buildRoom(cols, rows) {
   // left wall: door, name sign, posters, coffee bar
   const door = doorAt(), dg = group(g, L + 0.02, 0, door.z); dg.rotation.y = Math.PI / 2;
   add(dg, G.box, white, 0, 1.04, 0, 1.1, 2.08, 0.05, false); add(dg, G.box, mat(0xf0694a), 0, 1.0, 0.02, 0.92, 1.96, 0.05, false); add(dg, G.ball, mat(0xffd98a), 0.33, 0.98, 0.06, 0.05, 0.05, 0.05, false);
-  const matRug = add(g, G.box, mat(0x4c86cf), L + 0.62, 0.012, door.z, 0.7, 0.02, 1.0); matRug.castShadow = false;
+  const matRug = add(g, G.box, mat(barA), L + 0.62, 0.012, door.z, 0.7, 0.02, 1.0); matRug.castShadow = false;
   const barZ = hall + 1.25, bar = group(g, L + 0.42, 0, barZ);
-  add(bar, G.box, mat(0x4c86cf), 0, 0.44, 0, 0.62, 0.88, 1.9); add(bar, G.box, mat(0xf7dcb0), 0.02, 0.91, 0, 0.72, 0.06, 2.0);
+  add(bar, G.box, mat(barA), 0, 0.44, 0, 0.62, 0.88, 1.9); add(bar, G.box, mat(0xf7dcb0), 0.02, 0.91, 0, 0.72, 0.06, 2.0);
   add(bar, G.box, mat(0xe4573d), -0.05, 1.18, -0.5, 0.36, 0.48, 0.42); add(bar, G.box, dark, 0.14, 1.12, -0.5, 0.03, 0.2, 0.3); add(bar, G.cyl, white, 0.2, 0.99, -0.5, 0.05, 0.1, 0.05);
   for (let i = 0; i < 4; i++) add(bar, G.cyl, mat(CHAIRS[i]), -0.12 + (i % 2) * 0.16, 1.0, 0.05 + i * 0.13, 0.05, 0.1, 0.05);
   add(bar, G.cyl, white, 0, 0.955, 0.72, 0.17, 0.02, 0.17); for (let i = 0; i < 5; i++) add(bar, G.ball, mat([0xe4573d, 0xf4b63f, 0x57b56c][i % 3]), Math.cos(i * 1.26) * 0.08, 1.02, 0.72 + Math.sin(i * 1.26) * 0.08, 0.065);
@@ -443,8 +503,8 @@ function buildRoom(cols, rows) {
 
   // sofa corner
   const sx = L + (narrow ? 3.75 : 3.7);
-  const rug = add(g, G.cyl, mat(0xf4b63f), sx, 0.012, hall + 2.1, 1.95, 0.02, 1.45); rug.castShadow = false; const rug2 = add(g, G.cyl, mat(0xffd98a), sx, 0.02, hall + 2.1, 1.6, 0.02, 1.13); rug2.castShadow = false;
-  const plum = mat(0xe8607a), plum2 = mat(0xf27d92), sz = hall + 1.25;
+  const rug = add(g, G.cyl, mat(rugA), sx, 0.012, hall + 2.1, 1.95, 0.02, 1.45); rug.castShadow = false; const rug2 = add(g, G.cyl, mat(rugB), sx, 0.02, hall + 2.1, 1.6, 0.02, 1.13); rug2.castShadow = false;
+  const plum = mat(sofaA), plum2 = mat(sofaB), sz = hall + 1.25;
   add(g, G.box, plum, sx, 0.24, sz, 2.7, 0.34, 0.86); add(g, G.box, plum, sx, 0.66, sz - 0.36, 2.7, 0.62, 0.22); for (const k of [-1, 1]) add(g, G.box, plum, sx + k * 1.4, 0.42, sz, 0.2, 0.6, 0.86);
   for (const k of [-0.86, 0, 0.86]) { add(g, G.box, plum2, sx + k, 0.44, sz + 0.05, 0.82, 0.12, 0.74); add(g, G.box, plum2, sx + k, 0.72, sz - 0.22, 0.78, 0.42, 0.12); }
   add(g, G.box, mat(0xffd98a), sx - 1.12, 0.66, sz - 0.08, 0.34, 0.3, 0.12).rotation.set(-0.3, 0.3, 0.2); add(g, G.box, mat(0x5fb3a6), sx + 1.12, 0.66, sz - 0.08, 0.34, 0.3, 0.12).rotation.set(-0.3, -0.3, -0.2);
@@ -454,6 +514,17 @@ function buildRoom(cols, rows) {
   const side = sx + 1.72; // floor lamp
   add(g, G.cyl, dark, side, 0.02, sz - 0.25, 0.17, 0.04, 0.17); add(g, G.cyl, dark, side, 0.8, sz - 0.25, 0.022, 1.6, 0.022); add(g, G.cyl, glow[0], side, 1.62, sz - 0.25, 0.2, 0.28, 0.2, false);
   room.spots.push(...[-0.86, 0, 0.86].map((k) => ({ kind: 'lounge', at: V(sx + k, sz + 0.12), turn: 0, via: [V(sx - 1.45, hall), V(sx - 1.45, hall + 2.02), V(sx + k, hall + 2.02)] })));
+
+  // light after dark: a warm floor, the lamp and the string lights
+  pool(g, 0, 0, w * 1.05, d * 1.05, roomGlowMat, 0.025); halo(g, side, 1.62, sz - 0.25, 1.7); pool(g, side, sz + 0.1, 3, 3);
+  for (let i = 0; i < 4; i++) halo(g, L + w * (i + 0.5) / 4, 2.62, B + 0.12, 0.9); for (let i = 0; i < 3; i++) halo(g, L + 0.12, 2.62, B + d * (i + 0.5) / 3, 0.9);
+
+  // the request mat: agents with something to ask stand here, facing you
+  if (WEB && !narrow) {
+    const qz = hall + 3.72, q0 = lane + 1.5; const strip = add(g, G.box, mat(0x8461c9), q0 + 1.05, 0.014, qz, 3.1, 0.02, 0.8); strip.castShadow = false; for (let k = 0; k < 3; k++) add(g, G.cyl, mat(0xffd34d), q0 + k * 1.05, 0.026, qz, 0.3, 0.01, 0.3).castShadow = false;
+    for (let k = 0; k < 3; k++) room.spots.push({ kind: 'ask', at: V(q0 + k * 1.05, qz), turn: 0.45, via: [V(lane, hall), V(lane, qz)] });
+    add(g, G.cyl, dark, q0 - 0.72, 0.5, qz, 0.03, 1.0, 0.03); add(g, G.cyl, dark, q0 - 0.72, 0.02, qz, 0.16, 0.04, 0.16); add(g, G.box, askSign, q0 - 0.72, 1.12, qz, 0.62, 0.36, 0.04).rotation.y = 0.45;
+  }
 
   // ping-pong
   const px = narrow ? 0.75 : sx + 4.0, pz = hall + (narrow ? 4.95 : 2.25), pp = group(g, px, 0, pz);
@@ -479,6 +550,19 @@ function buildRoom(cols, rows) {
   room.desks = Array.from({ length: cols * rows }, (_, i) => makeDesk(i));
   bake(g);
   const cat = room.cat; cat.path = [V(lane + 0.5, hall), V(w / 2 - 0.5, hall), V(w / 2 - 0.35, d / 2 - 1.1), V(w / 2 - 1, d / 2 - 0.35), V(lane + 0.6, d / 2 - 0.35)]; cat.next = 1; cat.root.position.copy(cat.path[0]);
+  Object.assign(room.vac, { x: w / 2 - 1, z: d / 2 - 0.9, turn: 2, w: w / 2 - 0.4, d: d / 2 - 0.4 });
+}
+// a little robot vacuum that bumps around the open floor
+function makeVac(parent) { const r = group(parent); add(r, G.cyl, mat(0x3a3450), 0, 0.05, 0, 0.2, 0.08, 0.2); add(r, G.cyl, mat(0xfffdf9), 0, 0.095, 0, 0.13, 0.02, 0.13); add(r, G.box, mat(0x57d0b8), 0, 0.11, 0.13, 0.06, 0.02, 0.03); fuse(r); return { root: r, x: 0, z: 0, turn: 0, w: 1, d: 1, spin: 0 }; }
+function tickVac(v, o, dt) {
+  if (calm.matches) { v.root.position.set(v.x, 0, v.z); return; }
+  if (v.spin > 0) { v.spin -= dt; v.turn += dt * 2.4; }
+  else {
+    const x = v.x + Math.sin(v.turn) * dt * 0.45, z = v.z + Math.cos(v.turn) * dt * 0.45, inside = Math.abs(x) < v.w && z < v.d && z > o.hall + 0.1;
+    const [i, j] = cellOf(o.root.position.x + x, o.root.position.z + z);
+    if (inside && !nav.shut[j * nav.w + i]) { v.x = x; v.z = z; } else v.spin = rnd(0.5, 1.6);
+  }
+  v.root.position.set(v.x, 0, v.z); v.root.rotation.y = v.turn;
 }
 const glow = [0xffe3a0, 0xffb3a0, 0xa9e8dc].map((color) => new THREE.MeshBasicMaterial({ color }));
 
@@ -524,7 +608,7 @@ function mapFloor() {
     block(X, Z - o.d / 2, o.w / 2, 0.06); // back wall, then the left wall on both sides of the door
     const a = -o.d / 2, b = door - 0.55, c = door + 0.55, e = o.d / 2; block(X - o.w / 2, Z + (a + b) / 2, 0.06, (b - a) / 2); block(X - o.w / 2, Z + (c + e) / 2, 0.06, (e - c) / 2 - 0.1);
   }
-  for (const [x, z] of map.trees) block(x, z, 0.3, 0.3);
+  for (const [x, z, hx = 0.3, hz = 0.3] of map.trees) block(x, z, hx, hz);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!i || !j || i === w - 1 || j === h - 1) shut[j * w + i] = 1;
 }
 const cellOf = (x, z) => [Math.max(0, Math.min(nav.w - 1, Math.floor((x - nav.x) / STEP))), Math.max(0, Math.min(nav.h - 1, Math.floor((z - nav.z) / STEP)))];
@@ -565,8 +649,14 @@ const POSES = { // lean, head pitch, head yaw, left arm, right arm, right arm ou
   play: [0.12, 0.05, 0, -0.5, -1.2, 0.1, -0.15, 0.2],
   needs: [0, -0.12, -0.55, -0.95, -3.0, 0.4, -1.5, 1.45],
   walk: [0, 0, 0, 0, 0, 0.05, 0, 0],
+  ask: [0, -0.1, 0, -0.1, -2.5, 0.25, 0, 0],
+  wave: [0, -0.05, 0, -0.08, -2.75, 0.35, 0, 0],
+  dance: [0, 0, 0, -1.4, -1.4, 0.35, -0.2, 0.35],
+  cheer: [-0.05, -0.25, 0, -2.85, -2.85, 0.25, 0, 0],
+  sulk: [0.3, 0.5, 0, 0.05, 0.05, 0.02, 0, 0],
 };
 
+const STANDING = new Set(['walk', 'stand', 'coffee', 'play', 'ask', 'wave', 'dance', 'cheer', 'sulk']);
 function shortTask(task) {
   const s = task.replace(/\s*\(.*?\)\s*/g, ' ').split(/:\s/)[0].trim();
   if (s.length <= 25) return s;
@@ -574,12 +664,15 @@ function shortTask(task) {
   return cut.slice(0, Math.max(cut.lastIndexOf(' '), 12)) + '…';
 }
 
+const ringGeometry = new THREE.TorusGeometry(0.058, 0.011, 6, 16), bandGeometry = new THREE.TorusGeometry(0.275, 0.022, 6, 18, Math.PI);
+const paperMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: drawn(64, 80, (g) => { g.fillStyle = '#fffdf9'; g.fillRect(0, 0, 64, 80); g.fillStyle = '#8461c9'; g.fillRect(8, 10, 34, 7); g.fillStyle = '#c9bfd0'; for (let i = 0; i < 4; i++) g.fillRect(8, 26 + i * 10, 48 - (i % 2) * 14, 4); g.strokeStyle = '#e4573d'; g.lineWidth = 4; g.strokeRect(38, 60, 18, 12); }) });
+const WANTS = { approval: 'Wants approval', review: 'Wants a review', question: 'Has a question' };
 class Person {
   constructor(info, slot, id) {
     this.id = id; this.slot = slot; this.office = room;
     this.guest = !!info.guest; this.seed = (Math.abs(info.id) * 7919) % 97;
     this.pose = [...POSES.idle]; this.tilt = 0; this.spin = 0; this.squash = 0; this.stars = 0; this.nextKey = 0;
-    this.path = []; this.leaving = false; this.place = null; this.stay = rnd(1, 9);
+    this.path = []; this.leaving = false; this.place = null; this.emote = ''; this.emoteFor = 0; this.stay = rnd(1, 9);
     const s = this.seed, cloth = this.guest ? mat(SHIRTS[info.look % SHIRTS.length]) : mat([0xe4573d, 0xf4b63f, 0x3f78c2, 0x8461c9, 0x3fa37a, 0xe97a9f, 0xfffdf9, 0x35506f][s % 8]), skin = mat([0xffdcc0, 0xf0bd95, 0xc98d62, 0x8d5a3c][(s >> 2) % 4]), hair = mat([0x2b211f, 0x6b3f24, 0xd09a45, 0x3a3450, 0xb5482f][(s >> 1) % 5]), trousers = mat([0x35506f, 0x4a4060, 0x5b6b52][s % 3]);
     const root = this.root = group(this.guest ? scene : room.root);
     this.hips = group(root, 0, 0.52, 0);
@@ -588,6 +681,9 @@ class Person {
     this.head = group(this.upper, 0, 0.66, 0);
     add(this.head, G.ball, skin, 0, 0.17, 0, 0.25);
     const cap = add(this.head, G.hair, hair, 0, 0.19, -0.02); cap.rotation.x = -0.32;
+    add(this.head, G.ball, mat(0x8a3b34), 0, 0.085, 0.232, 0.04, 0.013, 0.016, false); for (const k of [-1, 1]) add(this.head, G.ball, mat(0xf29a86), k * 0.145, 0.11, 0.19, 0.036, 0.024, 0.02, false);
+    if (s % 5 === 1) { for (const k of [-1, 1]) add(this.head, ringGeometry, mat(0x2a2233), k * 0.085, 0.17, 0.25, 1, 1, 1, false); add(this.head, G.box, mat(0x2a2233), 0, 0.175, 0.262, 0.06, 0.012, 0.01, false); }
+    if (s % 5 === 3 && !this.guest) { for (const k of [-1, 1]) add(this.head, G.cyl, mat(ACCENT), k * 0.255, 0.17, 0, 0.085, 0.07, 0.085, false).rotation.z = Math.PI / 2; add(this.head, bandGeometry, mat(0x2a2233), 0, 0.17, 0, 1, 1, 1, false); }
     if (s % 3 === 0) add(this.head, G.ball, hair, 0, 0.45, -0.1, 0.1);
     if (s % 3 === 1) add(this.head, G.box, hair, 0, 0.3, 0.22, 0.34, 0.035, 0.2);
     this.eyes = [-0.085, 0.085].map((x) => add(this.head, G.ball, mat(0x1c1f24), x, 0.17, 0.235, 0.03, 0.036, 0.02, false));
@@ -597,7 +693,8 @@ class Person {
     this.legs = [0.1, -0.1].map((x) => { const thigh = limb(this.hips, x, 0, G.leg, trousers, 0.13); const shin = limb(thigh, 0, -0.26, G.leg, trousers, 0.12); add(shin, G.box, mat(0xfffdf9), 0, -0.23, 0.04, 0.13, 0.07, 0.22); return { thigh, shin }; });
     this.cup = add(this.armR, G.cyl, mat(0xfffdf9), 0, -0.44, 0.06, 0.05, 0.1, 0.05); this.cup.rotation.x = 1.5;
     this.paddle = add(this.armR, G.cyl, mat(0xe4573d), 0, -0.56, 0, 0.12, 0.03, 0.12); this.paddle.rotation.z = Math.PI / 2;
-    fuse(this.head, ...this.eyes); fuse(this.armL); fuse(this.armR, this.cup, this.paddle); for (const { thigh, shin } of this.legs) { fuse(thigh); fuse(shin); }
+    this.sheet = add(this.armR, G.plane, paperMat, 0, -0.62, 0.02, 0.36, 0.45, 1, false); this.sheet.rotation.set(0, 0, Math.PI);
+    fuse(this.head, ...this.eyes); fuse(this.armL); fuse(this.armR, this.cup, this.paddle, this.sheet); for (const { thigh, shin } of this.legs) { fuse(thigh); fuse(shin); }
     this.zs = [0, 1].map(() => { const z = new THREE.Sprite(zMaterial.clone()); z.visible = false; root.add(z); return z; });
     this.starRing = group(root, 0, 1.62, 0); this.starRing.visible = false;
     for (let i = 0; i < 5; i++) add(this.starRing, starGeometry, mat(i % 2 ? 0xffd34d : ACCENT), Math.cos(i * 1.257) * 0.42, 0, Math.sin(i * 1.257) * 0.42, 1, 1, 1, false);
@@ -618,9 +715,18 @@ class Person {
   free() { if (this.place) this.place.who = null; this.place = null; }
   get walking() { return this.path.length > 0; }
   get working() { return !this.walking && !this.place; }
+  get asking() { const a = this.info?.ask; return a && !a.verdict ? a : null; }
+  act(kind, seconds = 3.2) { this.emote = kind; this.emoteFor = seconds; }
   update(info) {
+    const before = this.info?.ask, after = info.ask;
     this.info = info;
-    const text = this.guest ? info.note : info.state === 'needs' ? 'Needs you' : shortTask(info.task);
+    if (after?.verdict && before && before.id === after.id && !before.verdict) { // just answered
+      const yes = after.verdict !== 'declined'; this.act(yes ? 'cheer' : 'sulk', 3.4); this.stay = 6;
+      if (yes) { const at = this.world; confetti(at.x, 1.9, at.z); sound.cheer(); if (after.verdict === 'approved') { const was = room; room = this.office; room.approved++; drawBoard(); room = was; } } else sound.aww();
+      say(this, after.verdict === 'approved' ? 'Approved! On it.' : after.verdict === 'answered' ? 'Got it, thanks!' : 'Okay. Back to the drawing board.', 3.2);
+    }
+    this.tag.toggleAttribute('data-ask', !!this.asking);
+    const text = this.guest ? info.note : this.asking ? WANTS[this.asking.kind] : info.state === 'needs' ? 'Needs you' : shortTask(info.task);
     if (this.shown !== info.name + text) {
       this.shown = info.name + text;
       this.tagName.textContent = info.name; this.tagTask.textContent = text;
@@ -631,7 +737,9 @@ class Person {
   }
   get mode() {
     if (this.walking) return 'walk';
+    if (this.emoteFor > 0 && (this.guest || this.place?.kind === 'ask')) return this.emote;
     if (this.guest) return 'stand';
+    if (this.asking && !this.place) return 'needs';
     const sleepy = this.info.state === 'idle' && this.info.asleep;
     if (this.place) return this.place.kind === 'lounge' && sleepy ? 'nap' : this.place.kind;
     return sleepy ? 'asleep' : ['working', 'needs'].includes(this.info.state) ? this.info.state : 'idle';
@@ -651,10 +759,12 @@ class Person {
   arrive() { this.root.position.copy(this.place.at); this.root.rotation.y = this.place.turn; }
   wander(dt) { // idle people use the office; anyone with work to do goes back to their desk
     if (this.guest || this.leaving || this.walking) return;
+    if (this.asking) { if (this.place?.kind !== 'ask') { const line = room.spots.find((s) => s.kind === 'ask' && !s.who); if (line) this.goTo(line); else if (this.place) this.goTo(null); } return; }
+    if (this.place?.kind === 'ask') { if (this.emoteFor <= 0) this.goTo(null); return; }
     if (this.info.state !== 'idle') { if (this.place) this.goTo(null); return; }
     if ((this.stay -= dt) > 0 || this.stars > 0) return;
     this.stay = rnd(14, 34);
-    const free = room.spots.filter((s) => !s.who);
+    const free = room.spots.filter((s) => !s.who && s.kind !== 'ask');
     if (this.info.asleep) { const bed = free.filter((s) => s.kind === 'lounge'); if (this.place?.kind !== 'lounge' && bed.length) this.goTo(pick(bed)); this.stay = 60; return; }
     const game = free.find((s) => s.kind === 'play' && s.other.who);
     if (game && this.place?.kind !== 'play') return this.goTo(game);
@@ -665,7 +775,7 @@ class Person {
   remove() { this.free(); scrap(this.root); this.root.removeFromParent(); this.tag.remove(); this.zs.forEach((z) => z.material.dispose()); }
 
   tick(t, dt) {
-    this.wander(dt);
+    this.emoteFor = Math.max(0, this.emoteFor - dt); this.wander(dt);
     const still = calm.matches, mode = this.mode, k = still ? 1 : 1 - Math.exp(-dt * 7);
     if (this.path.length) {
       const to = this.path[0], dx = to.x - this.root.position.x, dz = to.z - this.root.position.z, far = Math.hypot(dx, dz), step = dt * 1.9;
@@ -684,11 +794,16 @@ class Person {
     if (mode === 'walk') { swing = Math.sin(t * 9) * 0.6; bob = Math.abs(Math.cos(t * 9)) * 0.04; la += swing; ra -= swing; }
     if (mode === 'coffee' && !still) { ra -= Math.max(0, Math.sin(t * 0.8 + this.seed)) ** 6 * 0.75; }
     if (mode === 'play' && !still) { const on = this.place.other.who?.mode === 'play'; ra += (on ? Math.sin(t * 5.2 + (this.place.turn > 0 ? 0 : Math.PI)) : 0) * 0.5; bob = on ? Math.abs(Math.sin(t * 5.2)) * 0.03 : 0; }
+    if (mode === 'wave' && !still) p[5] = 0.35 + Math.sin(t * 11) * 0.32;
+    if (mode === 'cheer' && !still) { bob = Math.abs(Math.sin(t * 8)) * 0.2; la += Math.sin(t * 16) * 0.15; ra -= Math.sin(t * 16) * 0.15; }
+    if (mode === 'dance' && !still) { bob = Math.abs(Math.sin(t * 7)) * 0.09; la += Math.sin(t * 7) * 1.1; ra -= Math.sin(t * 7) * 1.1; swing = Math.sin(t * 7) * 0.35; this.root.rotation.y += dt * 2.6; }
+    if (mode === 'ask' && !still) ra += Math.sin(t * 3 + this.seed) * 0.12;
+    this.sheet.visible = !!this.asking && (mode === 'ask' || mode === 'needs' || mode === 'walk');
     this.cup.visible = mode === 'coffee'; this.paddle.visible = mode === 'play';
     if (mode === 'needs' && !still) p[5] = 0.4 + Math.sin(t * 5) * 0.14;
     const breath = still ? 0 : Math.sin(t * (mode === 'asleep' || mode === 'nap' ? 1.4 : 2) + this.seed) * (mode === 'asleep' || mode === 'nap' ? 0.035 : 0.012);
     const calmTilt = still ? 0 : this.tilt;
-    this.hips.position.y = 0.52 + bob + (mode === 'walk' || mode === 'stand' || mode === 'coffee' || mode === 'play' ? 0.05 : 0);
+    this.hips.position.y = 0.52 + bob + (STANDING.has(mode) ? 0.05 : 0);
     this.upper.rotation.set(p[0] + breath, 0, calmTilt * 0.8);
     this.head.rotation.set(nod + breath, p[2] + ((mode === 'idle' || mode === 'lounge') && !still ? Math.sin(t * 0.5 + this.seed) * 0.4 : 0), calmTilt * 0.7);
     const sq = still ? 0 : this.squash; this.head.scale.set(1 + sq * 0.25, 1 - sq * 0.38, 1 + sq * 0.25);
@@ -709,7 +824,7 @@ class Person {
     if (this.marker) { this.marker.rotation.y = still ? 0 : t * 1.6; }
     if (this.guest) return;
     const desk = room.desks[this.slot];
-    desk.face.material = this.leaving ? offScreen : mode === 'working' ? desk.codeMaterial : mode === 'needs' ? askScreen : idleScreen;
+    desk.face.material = this.leaving ? offScreen : mode === 'working' ? desk.codeMaterial : mode === 'needs' || this.asking ? askScreen : idleScreen;
     if (busy) desk.code.offset.y -= dt * 0.16;
     desk.wobble *= Math.exp(-dt * 5);
     desk.screen.rotation.z = still ? 0 : Math.sin(t * 38) * desk.wobble * 0.09;
@@ -719,7 +834,7 @@ class Person {
     }
   }
 }
-const LABEL = (info) => info.guest ? info.note : info.state === 'needs' ? `Needs your input${info.status && !/input/.test(info.status) ? ` (${info.status})` : ''}`
+const LABEL = (info) => info.guest ? info.note : info.ask && !info.ask.verdict ? WANTS[info.ask.kind] : info.state === 'needs' ? `Needs your input${info.status && !/input/.test(info.status) ? ` (${info.status})` : ''}`
   : info.state === 'working' ? 'Working' : info.state === 'done' ? 'Finished, heading home'
   : `${info.asleep ? 'Napping' : 'On a break'}${info.status && info.status !== 'idle' ? `, ${info.status}` : ''}`;
 
@@ -774,6 +889,15 @@ function tickSwing(dt) {
     say(who, line);
   }
 }
+const CONFETTI = 150, bits = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.09, 0.14), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), CONFETTI), flying = [], pose = new THREE.Object3D(), tones = [0xff6a3d, 0xffd34d, 0x57b56c, 0x4c86cf, 0xf58fa8, 0x9271cf].map((c) => new THREE.Color(c));
+bits.frustumCulled = false; bits.count = 0; for (let i = 0; i < CONFETTI; i++) bits.setColorAt(i, tones[i % 6]); scene.add(bits);
+function confetti(x, y, z, n = 70) { if (calm.matches) return; for (let i = 0; i < n && flying.length < CONFETTI; i++) { const a = rnd(0, 6.3), f = rnd(0.4, 2.1); flying.push({ x, y, z, u: Math.cos(a) * f, v: rnd(2.6, 5.4), w: Math.sin(a) * f, s: rnd(0, 6), left: rnd(1.8, 3) }); } }
+function tickConfetti(dt) {
+  if (!flying.length && !bits.count) return;
+  for (let i = flying.length; i--;) { const b = flying[i]; b.left -= dt; b.v -= 6.5 * dt; b.v = Math.max(b.v, -1.5); b.x += b.u * dt; b.z += b.w * dt; b.y = Math.max(0.03, b.y + b.v * dt); b.s += b.y > 0.03 ? dt * 8 : 0; if (b.left <= 0) flying.splice(i, 1); }
+  flying.forEach((b, i) => { pose.position.set(b.x, b.y, b.z); pose.rotation.set(b.s, b.s * 0.7, b.s * 0.4); pose.scale.setScalar(Math.min(1, b.left * 2.5)); pose.updateMatrix(); bits.setMatrixAt(i, pose.matrix); });
+  bits.count = flying.length; bits.instanceMatrix.needsUpdate = true;
+}
 let speech = null;
 function say(who, text, seconds = 2.3) { $('bubble').textContent = text; $('bubble').hidden = false; const b = $('bubble'); speech = { who, left: seconds, w: b.offsetWidth, h: b.offsetHeight }; }
 
@@ -789,7 +913,7 @@ function fit(boxes) { // the closest distance at which every office, and its tag
   probe.fov = camera.fov; probe.aspect = W / H; probe.near = 0.1; probe.far = 500; probe.updateProjectionMatrix();
   const n = dir(HOME.yaw, HOME.pitch), corners = [];
   for (const { x: X, z: Z, w, d } of boxes) for (const x of [-w / 2, w / 2]) for (const z of [-d / 2, d / 2]) for (const y of [0, z < 0 || x < 0 ? WALL : 0]) corners.push(new THREE.Vector3(X + x, y, Z + z));
-  const top = 1 - 2 * (WEB ? 98 : 62) / H, bottom = 1 - 2 * (WEB ? 78 : 58) / H, side = 1 - 2 * 10 / W;
+  const top = 1 - 2 * (WEB ? W < 560 ? 136 : 98 : 62) / H, bottom = 1 - 2 * (WEB ? 116 : 58) / H, side = 1 - 2 * 10 / W;
   const v = new THREE.Vector3(), centre = new THREE.Vector3((Math.min(...boxes.map((b) => b.x - b.w / 2)) + Math.max(...boxes.map((b) => b.x + b.w / 2))) / 2, 0.8, (Math.min(...boxes.map((b) => b.z - b.d / 2)) + Math.max(...boxes.map((b) => b.z + b.d / 2))) / 2);
   const box = (dist) => {
     probe.position.copy(centre).addScaledVector(n, dist); probe.lookAt(centre); probe.updateMatrixWorld();
@@ -829,6 +953,59 @@ function aim() {
 // put every office on one map, in whichever arrangement shows them largest here
 const map = { x0: 0, x1: 0, z0: 0, z1: 0, trees: [], ground: null };
 const LANE_X = 3, LANE_Z = 3.4;
+const chance = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); }; // the same garden for everyone
+const puff = new THREE.SphereGeometry(1, 10, 8), cone = new THREE.ConeGeometry(1, 1, 9);
+const flit = { points: null, home: [] }, ducks = [];
+function landscape(g, boxes, w, d, cx, cz) {
+  const flat = (o) => { o.castShadow = false; return o; };
+  flat(add(g, G.box, mat(0x93cc80), cx, -0.36, cz, 420, 0.5, 420));
+  for (let i = 0; i < 46; i++) flat(add(g, G.cyl, mat(i % 2 ? 0x9bd388 : 0x8ac477), cx + (chance(i) - 0.5) * (w + 44), -0.108 + i * 0.0002, cz + (chance(i + 60) - 0.5) * (d + 44), 1.5 + chance(i + 9) * 3, 0.01, 1 + chance(i + 5) * 2));
+  flat(add(g, G.box, mat(0xd9bd94), cx, -0.21, cz, w - 1.0, 0.3, d - 1.0)); flat(add(g, G.box, mat(0xf3dfc0), cx, -0.2, cz, w - 1.4, 0.3, d - 1.4));
+  // paving stones along the paths
+  for (let i = 0; i < w * d / 7; i++) { const x = map.x0 + 1 + chance(i * 3) * (w - 2), z = map.z0 + 1 + chance(i * 3 + 1) * (d - 2); if (boxes.some((b) => Math.abs(x - b.x) < b.w / 2 + 0.3 && Math.abs(z - b.z) < b.d / 2 + 0.3)) continue; flat(add(g, G.box, mat([0xe9d2af, 0xf8e8cd, 0xe5caa2][i % 3]), x, -0.047, z, 0.34 + chance(i) * 0.3, 0.012, 0.26 + chance(i + 2) * 0.2)); }
+  const tree = (x, z, k, n, solid) => {
+    if (solid) map.trees.push([x, z]);
+    add(g, G.cyl, mat(0x9a6238), x, 0.35 * k, z, 0.1 * k, 0.9 * k, 0.1 * k);
+    if (n % 4 === 3) for (let i = 0; i < 3; i++) add(g, cone, mat([0x2f8450, 0x3f9a5a, 0x4bab66][i]), x, (0.95 + i * 0.48) * k, z, (0.72 - i * 0.17) * k, 0.8 * k, (0.72 - i * 0.17) * k);
+    else { const c = n % 9 === 4 ? [0xf4a6bd, 0xf7bccd] : [[0x57b56c, 0x6cc47d], [0x3f9a5a, 0x52ab69], [0x74c47c, 0x8ad28f]][n % 3]; add(g, puff, mat(c[0]), x, 1.35 * k, z, 0.62 * k, 0.7 * k, 0.62 * k); add(g, puff, mat(c[1]), x + 0.28 * k, 1.62 * k, z + 0.16 * k, 0.4 * k); add(g, puff, mat(c[0]), x - 0.3 * k, 1.22 * k, z + 0.22 * k, 0.38 * k); }
+  };
+  const flowers = (x, z, n) => { for (let i = 0; i < 5; i++) { const a = i * 2.4 + n, q = 0.12 + (i % 3) * 0.12, fx = x + Math.cos(a) * q, fz = z + Math.sin(a) * q; flat(add(g, G.box, mat(0x3f9a5a), fx, 0.02, fz, 0.02, 0.26, 0.02)); flat(add(g, puff, mat([0xffd34d, 0xf58fa8, 0xfffdf9, 0xff8a5c, 0xb79bea][(n + (i % 2)) % 5]), fx, 0.16, fz, 0.07, 0.05, 0.07)); } };
+  // a pond with two ducks on the right
+  const px = map.x1 + 5.2, pz = cz - d * 0.12;
+  flat(add(g, G.cyl, mat(0xe7d3a8), px, -0.1, pz, 3.5, 0.03, 2.6)); flat(add(g, G.cyl, mat(0x5fb7dd), px, -0.09, pz, 3.15, 0.03, 2.28)); flat(add(g, G.cyl, mat(0x7fcbea), px - 0.3, -0.08, pz - 0.2, 2.3, 0.03, 1.5));
+  for (let i = 0; i < 4; i++) flat(add(g, G.cyl, mat(0x57b56c), px + Math.cos(i * 1.9) * 2.3, -0.06, pz + Math.sin(i * 1.9) * 1.6, 0.26, 0.02, 0.26)); for (let i = 0; i < 9; i++) add(g, puff, mat(0xb9b3ac), px + Math.cos(i * 0.71) * 3.4, -0.02, pz + Math.sin(i * 0.71) * 2.5, 0.24 + chance(i) * 0.16, 0.17, 0.22);
+  ducks.length = 0;
+  for (const k of [0, 1]) { const q = group(g, px, -0.02, pz), body = mat(k ? 0xffe08a : 0xfffdf9); q.userData.live = true; add(q, puff, body, 0, 0.1, 0, 0.17, 0.13, 0.25); add(q, puff, body, 0, 0.32, 0.17, 0.11); add(q, cone, mat(0xff8a3c), 0, 0.31, 0.3, 0.045, 0.12, 0.045).rotation.x = Math.PI / 2; fuse(q); ducks.push({ q, px, pz, k }); }
+  // trees behind and beside the offices; only low things in front, so nothing hides them
+  const count = Math.min(150, Math.round((w + d) * 2.4));
+  for (let i = 0; i < count; i++) {
+    const x = map.x0 - 15 + chance(i * 5 + 1) * (w + 30), z = map.z0 - 20 + chance(i * 5 + 2) * (d + 32);
+    if (x > map.x0 - 0.9 && x < map.x1 + 0.9 && z > map.z0 - 0.9 && z < map.z1 + 0.9) continue; if (Math.hypot((x - px) / 4.4, (z - pz) / 3.5) < 1) continue;
+    const front = z > map.z1 || x > map.x1 && z > cz + d * 0.1;
+    if (front) { if (i % 3 === 0) add(g, puff, mat([0x57b56c, 0x3f9a5a][i % 2]), x, 0.05, z, 0.42, 0.32, 0.4); else flowers(x, z, i); }
+    else if (i % 6 === 5) flowers(x, z, i); else tree(x, z, 0.85 + chance(i) * 0.75, i);
+  }
+  // lanes: lamp posts, benches and planters
+  const post = (x, z) => { const dark = mat(0x3a3450); map.trees.push([x, z, 0.12, 0.12]); add(g, G.cyl, dark, x, 0.02, z, 0.15, 0.12, 0.15); add(g, G.cyl, dark, x, 1.15, z, 0.035, 2.3, 0.035); add(g, G.cyl, dark, x, 2.52, z, 0.2, 0.05, 0.2); add(g, G.ball, glow[0], x, 2.36, z, 0.15, 0.16, 0.15, false).userData.live = true; halo(g, x, 2.36, z, 2.1); pool(g, x, z, 5, 5, poolMat, -0.02); };
+  boxes.forEach((b, i) => {
+    const front = b.z + b.d / 2, left = b.x - b.w / 2, right = b.x + b.w / 2;
+    post(left - 0.7, front + 0.75); if (i === boxes.length - 1 || b.x + b.w / 2 + LANE_X > map.x1) post(right + 0.7, front + 0.75);
+    const bx = b.x + b.w * 0.2, bz = front + 1.15, wood = mat(0xb9743f), leg = mat(0x3a3450); map.trees.push([bx, bz, 0.75, 0.22]);
+    for (const k of [-0.13, 0.05]) add(g, G.box, wood, bx, 0.4, bz + k, 1.5, 0.05, 0.15); add(g, G.box, wood, bx, 0.68, bz + 0.2, 1.5, 0.2, 0.05); for (const k of [-0.62, 0.62]) add(g, G.box, leg, bx + k, 0.18, bz, 0.06, 0.42, 0.36);
+    const fx = b.x - b.w * 0.2, fz = front + 0.62; map.trees.push([fx, fz, 0.8, 0.16]); add(g, G.box, mat(0xb9743f), fx, 0.12, fz, 1.6, 0.32, 0.36); for (let k = 0; k < 7; k++) { add(g, puff, mat(0x57b56c), fx - 0.66 + k * 0.22, 0.31, fz, 0.13, 0.1, 0.13); flat(add(g, puff, mat([0xf58fa8, 0xffd34d, 0xfffdf9, 0xff8a5c][(k + i) % 4]), fx - 0.66 + k * 0.22, 0.42, fz + (k % 2 ? 0.06 : -0.05), 0.075, 0.06, 0.075)); }
+    if (right + LANE_X < map.x1) tree(right + LANE_X / 2 + 0.2, b.z - b.d / 4, 0.85, i * 3 + 1, true);
+  });
+  // butterflies by day, fireflies after dark
+  if (!flit.points) { const n = 46, geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); flit.points = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.2, vertexColors: true, transparent: true, depthWrite: false, fog: false, map: drawn(32, 32, (c) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(16, 16, 11, 0, 7); c.fill(); }) })); flit.points.frustumCulled = false; scene.add(flit.points); }
+  flit.home = Array.from({ length: 46 }, (_, i) => [map.x0 - 5 + chance(i + 300) * (w + 10), 0.7 + chance(i + 400) * 1.3, i % 3 ? map.z1 + 0.4 + chance(i + 500) * 5 : map.z0 + chance(i + 500) * d]); flit.mood = '';
+}
+function tickGarden(t) {
+  if (!flit.points) return; const pos = flit.points.geometry.attributes.position, night = light.now !== 'day', still = calm.matches;
+  if (flit.mood !== light.now) { flit.mood = light.now; const c = flit.points.geometry.attributes.color, q = new THREE.Color(); for (let i = 0; i < c.count; i++) { q.setHex(night ? 0xffe680 : [0xf58fa8, 0xffd34d, 0xffffff, 0xff8a5c][i % 4]); c.setXYZ(i, q.r, q.g, q.b); } c.needsUpdate = true; flit.points.material.blending = night ? THREE.AdditiveBlending : THREE.NormalBlending; flit.points.material.needsUpdate = true; flit.points.geometry.setDrawRange(0, night ? 46 : 18); }
+  flit.home.forEach(([x, y, z], i) => { const u = still ? i : t * (night ? 0.35 : 0.9) + i * 1.7; pos.setXYZ(i, x + Math.sin(u) * 1.1, y + Math.sin(u * 2.3) * 0.3 + (night || still ? 0 : Math.abs(Math.sin(t * 9 + i)) * 0.07), z + Math.cos(u * 0.8) * 1.1); }); pos.needsUpdate = true;
+  flit.points.material.opacity = night ? 0.65 + Math.sin(t * 2) * 0.25 : 0.95;
+  for (const { q, px, pz, k } of ducks) { const a = (still ? 0 : t * 0.16) * (k ? -1 : 1) + k * 2.4, rx = 1.9 - k * 0.7, rz = 1.25 - k * 0.45; q.position.set(px + Math.cos(a) * rx, -0.02 + Math.sin(t * 2 + k) * 0.012, pz + Math.sin(a) * rz); q.rotation.y = Math.atan2(-Math.sin(a) * rx * (k ? -1 : 1), Math.cos(a) * rz * (k ? -1 : 1)); }
+}
 function layMap() {
   aim();
   const list = [...offices.values()]; let best = null;
@@ -847,11 +1024,7 @@ function layMap() {
   if (map.ground) { scrap(map.ground); scene.remove(map.ground); }
   const g = map.ground = group(scene), w = map.x1 - map.x0, d = map.z1 - map.z0, cx = (map.x0 + map.x1) / 2, cz = (map.z0 + map.z1) / 2;
   if (WEB) {
-    add(g, G.box, mat(0x9fd08a), cx, -0.36, cz, w + 3.4, 0.5, d + 3.4); add(g, G.box, mat(0xf3dfc0), cx, -0.2, cz, w - 1.4, 0.3, d - 1.4);
-    const tree = (x, z, k, solid) => { if (solid) map.trees.push([x, z]); add(g, G.cyl, mat(0x9a6238), x, 0.35 * k, z, 0.1 * k, 0.8 * k, 0.1 * k); add(g, G.ball, mat([0x57b56c, 0x3f9a5a, 0x74c47c][Math.abs(Math.round(x * 3 + z)) % 3]), x, 1.35 * k, z, 0.62 * k, 0.78 * k, 0.62 * k); };
-    for (let x = map.x0 - 0.7, i = 0; x < map.x1 + 1; x += 3.1, i++) tree(x, map.z0 - 0.8, 1 + (i % 3) * 0.18);
-    for (let z = map.z0 + 2.6, i = 0; z < map.z1; z += 3.6, i++) { tree(map.x0 - 0.8, z, 0.95 + (i % 2) * 0.2); tree(map.x1 + 0.8, z + 1, 0.8 + (i % 3) * 0.1); }
-    boxes.forEach((b) => { if (b.x + b.w / 2 + LANE_X < map.x1) { tree(b.x + b.w / 2 + LANE_X / 2 + 0.2, b.z - b.d / 4, 0.8, true); } });
+    landscape(g, boxes, w, d, cx, cz);
     bake(g);
   }
   mapFloor();
@@ -867,7 +1040,7 @@ function setFocus(id) {
   if (id !== focus) view.near = 1;
   focus = id;
   for (const p of people.values()) p.tag.classList.toggle('on', p.id === id);
-  $('hint').hidden = id !== null || (WEB && (!net.on || net.walked)); $('panel').hidden = id === null; if (WEB) $('bar').hidden = id !== null || !net.on;
+  $('hint').hidden = id !== null || (WEB && (!net.on || net.walked)); $('panel').hidden = id === null; if (WEB) $('bar').hidden = $('emotes').hidden = id !== null || !net.on;
   if (id === null) { view.yaw = HOME.yaw; view.pitch = HOME.pitch; }
   else { if (tall()) { view.yaw = 0.5; view.pitch = 0.5; } showPanel(); }
 }
@@ -876,6 +1049,14 @@ function showPanel() {
   const set = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
   set('who', `${p.info.name} · ${LABEL(p.info)}`); set('task', p.info.task); set('says', p.guest ? p.info.said ? `“${p.info.said}”` : 'Just looking around.' : p.info.update || (WEB ? '' : 'No update yet.')); $('says').hidden = !$('says').textContent;
   $('hit').disabled = p.leaving;
+  const a = p.asking, form = $('ask'); form.hidden = !a; if (!a) { form.dataset.id = ''; return; }
+  const own = p.office.id === net.you, q = a.kind === 'question', voted = a.good.includes(net.you) ? 'good' : a.look.includes(net.you) ? 'look' : '';
+  set('task', a.text || `${WANTS[a.kind]}. Only ${p.office.host} can see the details.`); set('says', p.info.task && !['Busy', 'On a break', 'Needs input'].includes(p.info.task) ? `Working on: ${p.info.task}` : ''); $('says').hidden = !$('says').textContent;
+  if (form.dataset.id !== a.id) { form.dataset.id = a.id; $('note').value = ''; }
+  $('note').hidden = !own; $('note').placeholder = q ? 'Your answer' : 'Add a note (optional)'; $('note').setAttribute('aria-label', $('note').placeholder); $('note').required = q && own;
+  set('yes', own ? q ? 'Send answer' : a.kind === 'review' ? 'Looks good' : 'Approve' : voted === 'good' ? '👍 Looks good ✓' : '👍 Looks good'); set('no', own ? a.kind === 'review' ? 'Needs changes' : 'Decline' : voted === 'look' ? '👀 Look again ✓' : '👀 Look again'); $('no').hidden = own && q; $('yes').parentElement.hidden = !own && !a.shared; $('yes').disabled = $('no').disabled = net.sending === a.id;
+  const names = (ids) => ids.map((id) => id === net.you ? 'You' : net.offices.find((o) => o.owner === id)?.name ?? 'Someone').join(', ');
+  set('votes', [a.good.length && `👍 ${names(a.good)}`, a.look.length && `👀 ${names(a.look)}`, !own && a.shared && `Only ${p.office.host} can decide.`].filter(Boolean).join('  ·  ')); $('votes').hidden = !$('votes').textContent;
 }
 const look = new THREE.Vector3();
 let lastView = '';
@@ -891,7 +1072,7 @@ function tickCamera(dt) {
   camera.lookAt(view.at);
   if (shake > 0.02) { camera.position.y += Math.sin(clockT * 70) * shake * 0.035; }
   camera.setViewOffset(W, H, 0, view.lift, W, H);
-  camera.updateMatrixWorld(); lastView = 'set';
+  camera.updateMatrixWorld(); lastView = 'set'; scene.fog.near = view.dist * 1.25 + 14; scene.fog.far = view.dist * 2.2 + 70;
 }
 
 // ---------------------------------------------------------------- name tags: never overlapping
@@ -911,7 +1092,7 @@ function tickTags(dt) {
   }
   for (const p of people.values()) {
     if (!p.sizes) { p.tag.classList.remove('compact'); const w = p.tag.offsetWidth, h = p.tag.offsetHeight; p.tag.classList.add('compact'); p.sizes = [[w, h], [p.tag.offsetWidth, p.tag.offsetHeight]]; p.tag.classList.remove('compact'); p.small = false; }
-    list.push({ p, s: project(p, p.mode === 'walk' || p.mode === 'stand' || p.mode === 'coffee' || p.mode === 'play' ? 1.85 : 1.74) });
+    list.push({ p, s: project(p, STANDING.has(p.mode) ? p.asking ? 2.05 : 1.85 : 1.74) });
   }
   if (WEB) for (const o of offices.values()) if (o.plate) { // office names sit above their back wall
     o.size ??= [o.plate.offsetWidth, o.plate.offsetHeight]; spot.set(o.root.position.x, WALL + 0.35, o.root.position.z - o.d / 2).project(camera);
@@ -919,13 +1100,13 @@ function tickTags(dt) {
     o.plate.classList.toggle('off', !show); if (show) { const px = Math.max(6, Math.min(W - w - 6, x)); o.plate.style.transform = `translate(${px.toFixed(1)}px,${y.toFixed(1)}px)`; placed.push([px, y, px + w, y + h]); }
   }
   const crowd = focus === null && people.size > 14 && view.dist > 30 && view.zoom > 0.8; // from far away, more names beat fewer names with details
-  const rank = ({ p, s }) => (p.id === focus ? -9 : p.guest ? -7 : p.info.state === 'needs' ? -5 : 0) + s.z;
+  const rank = ({ p, s }) => (p.id === focus ? -9 : p.asking ? -8 : p.guest ? -7 : p.info.state === 'needs' ? -5 : 0) + s.z;
   list.sort((a, b) => rank(a) - rank(b));
   // if a full tag cannot fit anywhere near its owner, fall back to the name only, then hide it
   for (const { p, s } of list) {
     let done = false;
     const talking = speech?.who === p;
-    if (!talking) for (const small of crowd && !p.guest ? [1] : [0, 1]) {
+    if (!talking) for (const small of crowd && !p.guest && !p.asking ? [1] : [0, 1]) {
       const [w, h] = p.sizes[small];
       for (const [ox, oy] of small ? NEAR.concat(FAR) : NEAR) {
         const x = Math.max(6, Math.min(W - w - 6, s.x - w / 2 + ox)), y = s.y - h + oy;
@@ -962,7 +1143,7 @@ function seat(agents, first) { // bring one office up to date: who left, who arr
   const used = new Set(mine().map((p) => p.slot)), fresh = [];
   for (const [id, a] of here) {
     const p = people.get(id);
-    if (p && !p.leaving) { if (a.state === 'needs' && p.info.state !== 'needs') bell = 'needs'; p.update(a); continue; }
+    if (p && !p.leaving) { if (a.state === 'needs' && p.info.state !== 'needs' || a.ask && !a.ask.verdict && a.ask.id !== p.info.ask?.id) bell = 'needs'; p.update(a); continue; }
     if (p) { p.remove(); people.delete(id); used.delete(p.slot); }
     let slot = 0; while (used.has(slot)) slot++;
     used.add(slot); fresh.push([id, a, slot]);
@@ -1012,7 +1193,7 @@ const store = { get: (k) => { try { return localStorage.getItem(k); } catch { re
 const secret = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, '-').replace(/\//g, '_');
 const isSecret = (s) => /^[\w-]{22,64}$/.test(s ?? '');
 const net = {
-  on: false, room: '', key: '', name: '', look: 0, you: 0, at: 0, x: rnd(-0.72, -0.3), z: rnd(0.72, 0.92), say: '', said: 0, walked: false, count: 0, bonk: '', since: 0, seen: 0, offices: [], here: [], busy: false, timer: 0, fails: 0,
+  sending: '', on: false, room: '', key: '', name: '', look: 0, you: 0, at: 0, x: rnd(0.2, 0.45), z: rnd(0.8, 0.92), say: '', said: 0, walked: false, count: 0, bonk: '', since: 0, seen: 0, offices: [], here: [], busy: false, timer: 0, fails: 0,
   open() {
     this.room = location.hash.slice(1); this.key = store.get('office-key'); if (!isSecret(this.key)) store.set('office-key', this.key = secret());
     const invited = isSecret(this.room);
@@ -1023,7 +1204,7 @@ const net = {
     $('name').value = this.name;
     SHIRTS.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = '#' + c.toString(16).padStart(6, '0'); b.setAttribute('aria-label', `Shirt ${i + 1}`); b.setAttribute('aria-pressed', i === this.look); b.onclick = () => { this.look = i; [...$('looks').children].forEach((o, k) => o.setAttribute('aria-pressed', k === i)); }; $('looks').append(b); });
     $('join').addEventListener('cancel', (e) => e.preventDefault());
-    $('join').addEventListener('close', () => { const name = $('name').value.trim(); if (!name) return $('join').showModal(); if (!isSecret(this.room)) { this.room = secret(); history.replaceState(null, '', '#' + this.room); } this.name = name; store.set('office-name', name); store.set('office-look', this.look); this.on = true; $('bar').hidden = $('hint').hidden = false; this.pull(); });
+    $('join').addEventListener('close', () => { const name = $('name').value.trim(); if (!name) return $('join').showModal(); if (!isSecret(this.room)) { this.room = secret(); history.replaceState(null, '', '#' + this.room); } this.name = name; store.set('office-name', name); store.set('office-look', this.look); this.on = true; $('bar').hidden = $('hint').hidden = $('emotes').hidden = false; this.pull(); });
     $('join').showModal();
   },
   async pull() {
@@ -1044,7 +1225,8 @@ const net = {
       if (fresh) for (const o of [...offices.values()]) closeOffice(o);
       const open = new Set(d.offices.map((o) => o.owner)); for (const o of [...offices.values()]) if (!open.has(o.id)) { closeOffice(o); moved = true; }
       for (const o of d.offices) {
-        const title = `${o.name}’s office`, isNew = !offices.has(o.owner); room = offices.get(o.owner) ?? openOffice(o.owner, title); drawSign(title);
+        const title = `${o.name}’s office`, isNew = !offices.has(o.owner); room = offices.get(o.owner) ?? openOffice(o.owner, title); room.host = o.name; drawSign(title);
+        for (const a of o.agents) { const list = (o.asks ?? []).filter((q) => q.agent === a.id); a.ask = list.find((q) => !q.verdict) ?? list.at(-1) ?? null; if (!list.length) { const old = people.get(`${o.owner}:${a.id}`)?.info?.ask; if (old?.verdict) a.ask = old; } }
         if (seat(o.agents, isNew) || isNew) moved = true;
         const busy = o.agents.filter((a) => a.state === 'working').length, note = o.live ? `${busy} of ${o.agents.length} working` : 'no agents yet', mine = o.owner === d.you ? 'My office' : title;
         if (room.said !== mine + note) { room.said = mine + note; room.plate.firstChild.textContent = mine; room.plate.lastChild.textContent = note; room.size = null; }
@@ -1062,13 +1244,26 @@ const net = {
       if (!who) { who = new Person(info, -1, id); people.set(id, who); if (!fresh) { const door = doorAt().add(room.root.position); who.root.position.copy(openSpot(door.x - 0.9, door.z)); this.send(who); } who.heard = p.said; continue; }
       const moved = who.info.x !== info.x || who.info.z !== info.z || who.info.at !== info.at; who.office = room; who.update(info);
       if (moved && !me) this.send(who);
-      if (p.said !== who.heard) { who.heard = p.said; if (!me && p.say) say(who, p.say, 5); }
+      if (p.said !== who.heard) { who.heard = p.said; if (!me && p.say) this.heard(who, p.say); }
     }
     for (const b of d.bonks) if (!fresh) hit(b.target, false);
     this.since = d.seq; showPanel();
+    const line = this.waiting(), asks = line.filter((p) => p.asking).length, words = asks ? `${asks} request${asks === 1 ? '' : 's'} for you` : `${line.length} need${line.length === 1 ? 's' : ''} you`;
+    $('waiting').hidden = !line.length; if (line.length && $('waiting').textContent !== words) $('waiting').textContent = words; document.title = asks ? `(${asks}) Agent Office` : 'Agent Office';
     const all = this.offices.flatMap((o) => o.agents), text = `${d.people.length === 1 ? 'Just you' : `${d.people.length} people`}${all.length ? `, ${all.filter((a) => a.state === 'working').length} of ${all.length} agents working` : ''}`;
     if ($('count').textContent !== text) $('count').textContent = text; $('feed').textContent = ''; $('feed').className = '';
   },
+  heard(who, text) { const m = /^\/(wave|dance|cheer)$/.exec(text); if (!m) return say(who, text, 5); who.act(m[1], m[1] === 'dance' ? 6 : 3); if (m[1] === 'cheer') { const at = who.world; confetti(at.x, 2, at.z, 40); sound.cheer(); } },
+  gesture(kind) { const me = people.get(`p${this.you}`); if (!me) return; this.say = `/${kind}`; this.said++; me.heard = this.said; this.heard(me, this.say); this.pull(); },
+  async decide(verdict) { // the server checks again that only the owner can decide
+    const p = people.get(focus), a = p?.asking; if (!a || this.sending) return; const own = p.office.id === this.you; this.sending = a.id; showPanel();
+    try {
+      const res = await fetch(API + '/api/answer', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, signal: AbortSignal.timeout(8000), body: JSON.stringify({ room: this.room, key: this.key, owner: p.office.id, id: a.id, verdict, note: own ? $('note').value.trim() : '' }) });
+      if (!res.ok && res.status !== 409) throw new Error(); $('note').value = '';
+    } catch { $('votes').hidden = false; $('votes').textContent = 'That did not go through. Try again.'; this.sending = ''; $('yes').disabled = $('no').disabled = false; return; }
+    this.sending = ''; await this.pull(); if (own) setTimeout(() => { if (focus === p.id) setFocus(null); }, 2600);
+  },
+  waiting() { return [...people.values()].filter((p) => !p.guest && !p.leaving && p.office.id === this.you && (p.asking || p.info.state === 'needs')).sort((a, b) => !!b.asking - !!a.asking); },
   send(who) { const to = who.spotOf(who.info); who.walkTo(to.x, to.z); },
   walk(x, z) { // anywhere on the map: remember it as the nearest office plus a place relative to it
     const me = people.get(`p${this.you}`); if (!me) return; const to = openSpot(x, z), gapTo = (o) => Math.hypot(Math.max(0, Math.abs(to.x - o.root.position.x) - o.w / 2), Math.max(0, Math.abs(to.z - o.root.position.z) - o.d / 2));
@@ -1077,11 +1272,20 @@ const net = {
     this.walked = true; $('hint').hidden = true; this.pull();
   },
 };
+const TEACH = `When you need approval, a review or an answer from me, ask my office:
+  node ~/.agent-office/office.mjs ask approval "What you want to do"
+(or: ask review "...", ask question "..."). It waits up to 90 seconds. Only "APPROVED" means yes.
+If it says NO ANSWER YET, run the command it prints, or ask me here. Never put secrets in a request.`;
 if (WEB) {
   const copy = async (button, text) => { const was = button.textContent; try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; } catch { prompt('Copy this:', text); } setTimeout(() => { button.textContent = was; }, 1600); };
   $('invite').onclick = () => copy($('invite'), location.origin + '/#' + net.room);
   $('agents').onclick = () => { $('command').textContent = `curl -fsSO ${location.origin}/office-connect.mjs\nnode office-connect.mjs ${API || location.origin} ${net.room} ${net.key}`; $('connect').showModal(); };
-  $('copyCommand').onclick = () => copy($('copyCommand'), $('command').textContent); $('closeConnect').onclick = () => $('connect').close();
+  $('copyCommand').onclick = () => copy($('copyCommand'), $('command').textContent); $('teach').textContent = TEACH; $('copyTeach').onclick = () => copy($('copyTeach'), TEACH);
+  $('waiting').onclick = () => { const line = net.waiting(), i = line.findIndex((p) => p.id === focus); if (line.length) setFocus(line[(i + 1) % line.length].id); };
+  $('ask').onsubmit = (e) => { e.preventDefault(); const p = people.get(focus); if (!p?.asking) return; const own = p.office.id === net.you; if (own && p.asking.kind === 'question' && !$('note').value.trim()) return $('note').focus(); net.decide(own ? p.asking.kind === 'question' ? 'answered' : 'approved' : 'good'); };
+  $('no').onclick = () => { const p = people.get(focus); if (p?.asking) net.decide(p.office.id === net.you ? 'declined' : 'look'); };
+  for (const b of $('emotes').children) b.onclick = () => net.gesture(b.dataset.emote);
+  $('closeConnect').onclick = () => $('connect').close();
   $('chat').onsubmit = (e) => { e.preventDefault(); const text = $('line').value.trim(); if (!text) return; $('line').value = ''; net.say = text; net.said++; const me = people.get(`p${net.you}`); if (me) { me.heard = net.said; say(me, text, 5); } net.pull(); };
 }
 
@@ -1127,12 +1331,14 @@ stage.addEventListener('click', (e) => {
 });
 $('hit').addEventListener('click', () => hit());
 $('back').addEventListener('click', () => WEB ? wholeMap() : setFocus(null)); $('all').addEventListener('click', wholeMap);
+$('light').addEventListener('click', () => { chosen = mood() === 'night' ? 'day' : 'night'; try { localStorage.setItem('office-light', chosen); } catch {} });
 const showMute = () => { $('mute').textContent = sound.muted ? 'Sound off' : 'Sound on'; $('mute').setAttribute('aria-pressed', String(sound.muted)); $('mute').setAttribute('aria-label', sound.muted ? 'Sound is off. Turn on' : 'Sound is on. Mute'); };
 $('mute').addEventListener('click', () => { sound.toggle(); showMute(); }); showMute();
 addEventListener('keydown', (e) => {
   sound.start();
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || document.querySelector('dialog[open]')) return;
+  if (WEB && net.on && focus === null && ['1', '2', '3'].includes(e.key)) return net.gesture(['wave', 'dance', 'cheer'][e.key - 1]);
   if (e.key === 'h' || e.key === 'H') hit(); else if (e.key === 'Escape') focus === null && WEB ? wholeMap() : setFocus(null);
 });
 addEventListener('pointerup', () => sound.start());
@@ -1159,11 +1365,11 @@ function tick(now) {
   for (const p of people.values()) { room = p.office; p.tick(clockT, dt); if (p.gone) { if (!p.guest) room.desks[p.slot].face.material = offScreen; if (focus === p.id) setFocus(null); p.remove(); people.delete(p.id); } }
   const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60;
   for (const o of offices.values()) {
-    room = o; tickRoom(clockT, dt); tickCat(o.cat, clockT, dt);
+    room = o; tickRoom(clockT, dt); tickCat(o.cat, clockT, dt); tickVac(o.vac, o, dt);
     const age = calm.matches || !WEB || !o.id ? 1 : Math.min(1, (clockT - o.born) / 0.7); o.root.scale.setScalar(age < 1 ? Math.max(0.01, 1 - Math.pow(1 - age, 3) + Math.sin(age * Math.PI) * 0.06) : 1); // new offices pop up
     o.hands[0].rotation.z = -(d.getHours() % 12 + m / 60) * Math.PI / 6; o.hands[1].rotation.z = -m * Math.PI / 30;
   }
-  tickSwing(dt); tickCamera(dt); tickTags(dt);
+  tickLight(frame < 3 || calm.matches ? 1 : 1 - Math.exp(-dt * 2.2)); tickGarden(clockT); tickConfetti(dt); tickSwing(dt); tickCamera(dt); tickTags(dt);
   renderer.shadowMap.needsUpdate = frame % (people.size > 24 ? 6 : 3) === 0 || frame < 3;
   renderer.render(scene, camera);
 }

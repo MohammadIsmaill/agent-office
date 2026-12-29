@@ -105,3 +105,16 @@ test "a withdrawn request disappears" {
     assert b.offices[0].asks.len() == 0
     assert !answer(mut rooms, verdict(ANA, a.you, "approved", ""))
 }
+
+fn card(name: str) -> NameIn { NameIn { room: CODE.clone(), key: ANA.clone(), name: name.clone() } }
+
+test "a connector gives its owner's name back after a restart, but the page wins" {
+    let rooms: Vec<Room> = []
+    let .Some(a) = introduce(mut rooms, card(""), 1000) else { assert false; return }
+    assert a.name == ""
+    let .Some(b) = introduce(mut rooms, card("Ana"), 1000) else { assert false; return }
+    assert b.name == "Ana"
+    sync(mut rooms, hello(ANA, "Ana B"), 1100)
+    let .Some(c) = introduce(mut rooms, card("Ana"), 1200) else { assert false; return }
+    assert c.name == "Ana B"
+}

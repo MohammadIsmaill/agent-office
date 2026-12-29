@@ -1095,9 +1095,15 @@ function tickTags(dt) {
     list.push({ p, s: project(p, STANDING.has(p.mode) ? p.asking ? 2.05 : 1.85 : 1.74) });
   }
   if (WEB) for (const o of offices.values()) if (o.plate) { // office names sit above their back wall
-    o.size ??= [o.plate.offsetWidth, o.plate.offsetHeight]; spot.set(o.root.position.x, WALL + 0.35, o.root.position.z - o.d / 2).project(camera);
-    const [w, h] = o.size, x = (spot.x + 1) / 2 * W - w / 2, y = (1 - spot.y) / 2 * H - h, show = focus === null && y > 50 && y < H - 60 && x > -w / 2 && x < W - w / 2;
-    o.plate.classList.toggle('off', !show); if (show) { const px = Math.max(6, Math.min(W - w - 6, x)); o.plate.style.transform = `translate(${px.toFixed(1)}px,${y.toFixed(1)}px)`; placed.push([px, y, px + w, y + h]); }
+    o.size ??= [o.plate.offsetWidth, o.plate.offsetHeight]; const [w, h] = o.size, X = o.root.position.x, Z = o.root.position.z, inside = focus !== null && people.get(focus)?.office === o;
+    // is any of this office in view? then its name is too, held at the edge if its back wall is not
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; if (!inside) for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) { spot.set(X + u * o.w / 2, 0, Z + v * o.d / 2).project(camera); if (spot.z > 1) continue; const px = (spot.x + 1) / 2 * W, py = (1 - spot.y) / 2 * H; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
+    const top = W < 560 ? 104 : 60, low = H - (focus === null ? 150 : $('panel').offsetHeight + 60), show = inside || focus === null && x1 > 40 && x0 < W - 40 && y1 > top + 20 && y0 < low;
+    o.plate.classList.toggle('off', !show); if (!show) continue;
+    spot.set(X, WALL + 0.35, Z - o.d / 2).project(camera);
+    const px = Math.max(6, Math.min(W - w - 6, inside ? W / 2 - w / 2 : (spot.x + 1) / 2 * W - w / 2)); let y = inside ? top : Math.max(top, Math.min(low, (1 - spot.y) / 2 * H - h));
+    for (const r of placed) if (px < r[2] + 4 && px + w + 4 > r[0] && y < r[3] + 4 && y + h + 4 > r[1] && r.plate) y = r[3] + 5;
+    o.plate.style.transform = `translate(${px.toFixed(1)}px,${y.toFixed(1)}px)`; const taken = [px, y, px + w, y + h]; taken.plate = true; placed.push(taken);
   }
   const crowd = focus === null && people.size > 14 && view.dist > 30 && view.zoom > 0.8; // from far away, more names beat fewer names with details
   const rank = ({ p, s }) => (p.id === focus ? -9 : p.asking ? -8 : p.guest ? -7 : p.info.state === 'needs' ? -5 : 0) + s.z;
@@ -1279,7 +1285,7 @@ If it says NO ANSWER YET, run the command it prints, or ask me here. Never put s
 if (WEB) {
   const copy = async (button, text) => { const was = button.textContent; try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; } catch { prompt('Copy this:', text); } setTimeout(() => { button.textContent = was; }, 1600); };
   $('invite').onclick = () => copy($('invite'), location.origin + '/#' + net.room);
-  $('agents').onclick = () => { $('command').textContent = `curl -fsSO ${location.origin}/office-connect.mjs\nnode office-connect.mjs ${API || location.origin} ${net.room} ${net.key}`; $('connect').showModal(); };
+  $('agents').onclick = () => { $('command').textContent = `curl -fsSO ${location.origin}/office-connect.mjs\nnode office-connect.mjs ${API || location.origin} ${net.room} ${net.key} --name '${net.name.replace(/[^\p{L}\p{N} ._-]/gu, '')}'`; $('connect').showModal(); };
   $('copyCommand').onclick = () => copy($('copyCommand'), $('command').textContent); $('teach').textContent = TEACH; $('copyTeach').onclick = () => copy($('copyTeach'), TEACH);
   $('waiting').onclick = () => { const line = net.waiting(), i = line.findIndex((p) => p.id === focus); if (line.length) setFocus(line[(i + 1) % line.length].id); };
   $('ask').onsubmit = (e) => { e.preventDefault(); const p = people.get(focus); if (!p?.asking) return; const own = p.office.id === net.you; if (own && p.asking.kind === 'question' && !$('note').value.trim()) return $('note').focus(); net.decide(own ? p.asking.kind === 'question' ? 'answered' : 'approved' : 'good'); };

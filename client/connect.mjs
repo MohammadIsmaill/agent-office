@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Seats your coding agents (Orchestrator, Claude Code or Codex) in your shared office.
 //
-//   node office-connect.mjs <site> <room> <key> [--tasks] [--progress] [--share-requests] [--project NAME]
+//   node office-connect.mjs <site> <room> <key> [--tasks] [--progress] [--share-requests] [--project NAME] [--name YOUR-NAME]
 //
 // While that runs, an agent on this computer can ask its office for something and get the answer back:
 //
@@ -154,6 +154,13 @@ async function openAsks(all) {
 }
 const post = (path, body) => fetch(new URL(path, url), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room, key, ...body }), signal: AbortSignal.timeout(8000) });
 let asked = 0;
+// the server forgets names when it restarts, so remember this office's name here (one per room)
+const NAMES = join(HOME, 'names.json'), slot = room.slice(0, 8), names = readJson(NAMES) ?? {};
+let myName = (flags.includes('--name') ? String(flags[flags.indexOf('--name') + 1] ?? '') : '').slice(0, 24) || names[slot] || '';
+async function introduce() {
+  const res = await post('/api/name', { name: Buffer.byteLength(myName) > 60 ? '' : myName }); if (!res.ok) return;
+  const { name } = await res.json(); if (typeof name === 'string' && name && name !== names[slot]) { names[slot] = myName = name; saveJson(NAMES, names); }
+}
 async function deliver(asks) {
   if (!asks.length && !asked) return;
   const res = await post('/api/asks', { asks: asks.map(({ ask, agent }) => ({ id: ask.id, agent, kind: ask.kind, text: clean(ask.text, 300) || 'No details given.', shared: shareAsks })) });
@@ -186,7 +193,7 @@ async function tick() {
     const res = await post('/api/agents', { agents });
     if (!res.ok) throw new Error(`The office said: ${(await res.text()).slice(0, 80)}`);
     writeFileSync(BEAT, '', { mode: 0o600 });
-    await deliver(asks);
+    await deliver(asks); await introduce();
     line = `${agents.length} agents seated${source === 'local' ? ' from Claude Code and Codex' : ''}. ${tasks ? 'Task titles are shared.' : 'Task titles are private.'}${progress ? ' Progress is shared.' : ''} Press Ctrl-C to stop.`;
   } catch (e) { line = `${e.name === 'Error' ? e.message : 'Could not reach the office.'} Trying again.`; }
   if (line !== last) console.log(last = line);

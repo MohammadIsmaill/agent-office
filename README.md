@@ -83,7 +83,7 @@ Use `review` or `question` instead of `approval` for those. **My agents** has a 
 
 ## What is shared
 
-- The connector sends each agent's name and whether it is working. `--tasks` adds task titles or folder names, and `--progress` adds pull request status and when it was last active. `--project NAME` limits it to one project.
+- The connector sends each agent's name and whether it is working. `--tasks` adds task titles or folder names, and `--progress` adds pull request status and when it was last active. `--project NAME` limits it to one project. `--name` is the name on your office, for when your agents arrive before you do.
 - Requests are sent only when an agent makes one, with anything that looks like a secret removed.
 - It never sends prompts, other messages or code.
 - **Anyone with a room's link can see that room and join it.** Treat the link like a password. The key in your own connector command is private to you.

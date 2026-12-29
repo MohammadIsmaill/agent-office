@@ -13,6 +13,7 @@ const MAX_MEMBERS: u64 = 12
 const MAX_AGENTS: u64 = 30
 const MAX_EVENTS: u64 = 24
 const MAX_ASKS: u64 = 20
+const UNNAMED: str = "New neighbour"   // agents can arrive before their owner opens the page
 
 @derive(std.Json)
 pub struct Agent { id: u64, name: str, task: str, state: str, status: str, update: str, asleep: bool }
@@ -125,7 +126,7 @@ fn locate(mut rooms: Vec<Room>, code: str, key: str, now_ms: u64) -> Option<(u64
         let id = rooms[r].next_id
         rooms[r].next_id += 1
         rooms[r].version += 1
-        rooms[r].members.push(Member { key: key.clone(), me: Person { id, name: "New neighbour", look: 0, at: id, x: 0.0, z: 0.0, say: "", said: 0 }, here_ms: now_ms, live_ms: 0, agents: [], asks: [] })
+        rooms[r].members.push(Member { key: key.clone(), me: Person { id, name: UNNAMED.clone(), look: 0, at: id, x: 0.0, z: 0.0, say: "", said: 0 }, here_ms: now_ms, live_ms: 0, agents: [], asks: [] })
     }
     .Some((r, m))
 }
@@ -176,6 +177,24 @@ pub fn take_asks(mut rooms: Vec<Room>, in: AsksIn, now_ms: u64) -> Option<AsksOu
     rooms[r].members[m].asks = next
     if changed { rooms[r].version += 1 }
     .Some(out)
+}
+
+@derive(std.Json)
+pub struct NameIn { room: str, key: str, name: str }
+
+@derive(std.Json)
+pub struct NameOut { name: str }
+
+/// Rooms are forgotten when the server restarts, so each connector remembers its owner's name and
+/// gives it back. A name typed on the page always wins. Answers with the name in use, or "" if unknown.
+pub fn introduce(mut rooms: Vec<Room>, in: NameIn, now_ms: u64) -> Option<NameOut> {
+    let .Some((r, m)) = locate(mut rooms, in.room, in.key, now_ms) else { return .None }
+    if rooms[r].members[m].me.name == UNNAMED && in.name.len() > 0 {
+        rooms[r].members[m].me.name = in.name.clone()
+        rooms[r].version += 1
+    }
+    let name = rooms[r].members[m].me.name.clone()
+    .Some(NameOut { name: if name == UNNAMED { "" } else { name } })
 }
 
 /// The owner decides. Anyone else can only leave one of two fixed reactions, and never a note.
@@ -235,6 +254,7 @@ layer Site(page: Vec<u8>, connector: str, origin: str, site: str): http.App need
         b.add(.Post, "/api/agents", 4)?
         b.add(.Post, "/api/asks", 5)?
         b.add(.Post, "/api/answer", 6)?
+        b.add(.Post, "/api/name", 7)?
     }
 
     fn handle(mut req: http.Request) -> http.Response {
@@ -274,6 +294,15 @@ layer Site(page: Vec<u8>, connector: str, origin: str, site: str): http.App need
                 if !is_secret(in.room) || !is_secret(in.key) || in.note.len() > 1200 { return guarded(bad()) }
                 let ok = std.sync.Shared.with_mutex(rooms, { mut rs => answer(mut rs, in) })
                 if ok { http.Response.text(200, "ok") } else { http.Response.text(409, "That request is no longer open") }
+            }
+            7 => {
+                let in = std.json.decode_bytes<NameIn>(req.body_bytes()) catch { _ => return guarded(bad()) }
+                if !is_secret(in.room) || !is_secret(in.key) || in.name.len() > 60 { return guarded(bad()) }
+                let out = std.sync.Shared.with_mutex(rooms, { mut rs =>
+                    sweep(mut rs, now_ms)
+                    introduce(mut rs, in, now_ms)
+                })
+                if out is .Some(o) { http.Response.json(200, o) } else { http.Response.text(503, "This office building is full") }
             }
             _ => {
                 let in = std.json.decode_bytes<AgentsIn>(req.body_bytes()) catch { _ => return guarded(bad()) }
